@@ -1,7 +1,7 @@
 :root {
-  --gold:        #c6a664;
-  --gold-dim:    rgba(198,166,100,0.08);
-  --gold-border: rgba(198,166,100,0.22);
+  --gold:        #c8962a;
+  --gold-dim:    rgba(200,150,42,0.08);
+  --gold-border: rgba(200,150,42,0.22);
   --bg:          #090807;
   --surface:     #111009;
   --surface2:    #161412;

@@ -83,7 +83,7 @@ const ASSETS = [
     category: "Attack",
     title: "TLCC Twin Towers: Residential Audit",
     desc: "Visual log from the residential and hotel levels of the TLCC following the 2023-05-30 event. Structural tampering and unauthorized access documented.",
-    link: "https://drive.google.com/file/d/1-20jb9ubog5Yr-FSkGGgwNRZZudky066O/view?usp=drive_link",
+    link: "https://drive.google.com/file/d/1-20jb9ubog5Yr-FKGGgwNRZZudky066O/view?usp=drive_link",
     linkText: "VIEW IMAGE",
     tags: ["attack", "tlcc", "residential", "redacted"]
   },

@@ -5,14 +5,14 @@
 
 /* ── TOKENS ── */
 :root {
-  --gold:         #c6a664;
+  --gold:         #c8962a;
   --gold-dim:     #8a6f3f;
-  --gold-faint:   rgba(198,166,100,0.08);
+  --gold-faint:   rgba(200,150,42,0.08);
   --bg:           #080807;
   --bg2:          #0e0d0b;
   --bg3:          #141310;
-  --line:         rgba(198,166,100,0.18);
-  --line-faint:   rgba(198,166,100,0.07);
+  --line:         rgba(200,150,42,0.18);
+  --line-faint:   rgba(200,150,42,0.07);
   --text:         #e8e0d0;
   --text-muted:   #7a7060;
   --text-dim:     #4a4438;
@@ -147,7 +147,7 @@ body::after {
   white-space: nowrap;
 }
 
-.nav-btn:hover { background: rgba(198,166,100,0.14); }
+.nav-btn:hover { background: rgba(200,150,42,0.14); }
 
 .nav-btn.danger {
   color: var(--red);
@@ -165,8 +165,8 @@ body::after {
 }
 
 @keyframes pulse {
-  0%,100% { opacity:1; box-shadow: 0 0 0 0 rgba(198,166,100,0.4); }
-  50%      { opacity:0.5; box-shadow: 0 0 0 4px rgba(198,166,100,0); }
+  0%,100% { opacity:1; box-shadow: 0 0 0 0 rgba(200,150,42,0.4); }
+  50%      { opacity:0.5; box-shadow: 0 0 0 4px rgba(200,150,42,0); }
 }
 
 #clock { color: var(--gold); font-weight: 400; letter-spacing: 0.1em; }
@@ -512,7 +512,7 @@ h1 em { font-style: normal; color: var(--gold); }
   transition: background 0.2s;
 }
 
-.auth-btn:hover:not(:disabled) { background: rgba(198,166,100,0.14); }
+.auth-btn:hover:not(:disabled) { background: rgba(200,150,42,0.14); }
 
 .auth-btn:disabled {
   border-color: var(--line-faint);
@@ -1211,7 +1211,7 @@ main { flex: 1; display: flex; flex-direction: column; }
   text-transform: uppercase;
 }
 
-.result-link:hover { background: rgba(198,166,100,0.14); }
+.result-link:hover { background: rgba(200,150,42,0.14); }
 
 /* ══════════════════════════════════════
    ANIMATIONS

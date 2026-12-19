@@ -24,6 +24,14 @@ const ASSETS = [
     tags: ["operation skyxion shield mission", "operation", "drones", "protection", "mission"]
   },
   {
+    category: "Historical File",
+    title: "Origin: The PPTL (2023)",
+    desc: "The Persatuan Pengkhianat TheLoL, formed on 10 May 2023 — the unit that became TLIO on 8 Nov 2023 and ISC on 2 Mar 2026.",
+    link: "/isc/national/#timeline",
+    linkText: "READ HISTORY",
+    tags: ["pptl persatuan pengkhianat origin", "tlio", "history", "ultrax2020", "2023"]
+  },
+  {
     category: "Agency Update",
     title: "TLIO Reclassification",
     desc: "Documentation regarding the rebranding of The Legend of Legiona Intelligence Organization to ISC.",

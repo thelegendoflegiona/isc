@@ -26,6 +26,11 @@ window.addEventListener('blur', () => {
 });
 window.addEventListener('focus', () => { document.body.style.filter = ''; });
 
+/* ── HTML escape for values rendered via innerHTML ── */
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
 /* ── Firebase Auth ── */
 async function auth() {
   const email = (document.getElementById('login-email')?.value || '').trim();
@@ -163,16 +168,16 @@ function filterRegistry() {
       : '';
 
     return `<div class="reg-row">
-      <span class="reg-id">${c.id}</span>
+      <span class="reg-id">${esc(c.id)}</span>
       <span class="reg-name" style="display:flex;align-items:center;gap:8px;">
-        ${avatarSrc ? `<img src="${avatarSrc}" alt="" width="20" height="20" style="image-rendering:pixelated;border:1px solid var(--line-faint);flex-shrink:0;" onerror="this.style.display='none'">` : ''}
-        <span>${c.username || '—'}</span>
+        ${avatarSrc ? `<img src="${esc(avatarSrc)}" alt="" width="20" height="20" style="image-rendering:pixelated;border:1px solid var(--line-faint);flex-shrink:0;" onerror="this.style.display='none'">` : ''}
+        <span>${esc(c.username || '—')}</span>
       </span>
       <span class="reg-clr">${clearance}</span>
-      <span class="st-tag ${tagCls}">${status.toUpperCase()}</span>
-      <span class="reg-territory">${c.territory || 'Mainland Legiona'}</span>
-      <span class="reg-tier">${tierLabel[c.tier || 'citizen'] || c.tier || '—'}</span>
-      <span class="reg-date">${c.issuedDate || '—'}</span>
+      <span class="st-tag ${tagCls}">${esc(status.toUpperCase())}</span>
+      <span class="reg-territory">${esc(c.territory || 'Mainland Legiona')}</span>
+      <span class="reg-tier">${esc(tierLabel[c.tier || 'citizen'] || c.tier || '—')}</span>
+      <span class="reg-date">${esc(c.issuedDate || '—')}</span>
     </div>`;
   }).join('');
 }

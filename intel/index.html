@@ -55,6 +55,7 @@
 
     const auth = getAuth(app);
     const db   = getFirestore(app);
+    window.__iscGuardLoaded = true;
 
     /* Expose to window so intel.js (regular script) can use them */
     window._auth    = auth;
@@ -68,6 +69,7 @@
       auth, db, onAuthStateChanged, doc, getDoc,
       loginPath: "/gov/login/",
       // deniedPath: "/gov/systems/dashboard/", // uncomment to bounce wrong-role gov admins there instead of the inline denial screen
+      onDenied: (info) => { if (window.iscShowDenied) window.iscShowDenied(info); },
       onAuthorized: (admin) => {
         const overlay = document.getElementById('login-overlay');
         const main    = document.getElementById('main-content');
@@ -99,8 +101,13 @@
   ═══════════════════════════════════ -->
   <div id="login-overlay" role="status" aria-live="polite">
     <div class="redirect-inner">
-      <div class="redirect-msg">// VERIFYING CLEARANCE</div>
-      <div class="redirect-note">REDIRECTING TO SECURE LOGIN IF REQUIRED</div>
+      <div class="redirect-msg" id="overlay-msg">// VERIFYING CLEARANCE</div>
+      <div class="redirect-note" id="overlay-note">REDIRECTING TO SECURE LOGIN IF REQUIRED</div>
+      <div class="overlay-actions" id="overlay-actions" hidden>
+        <button type="button" class="nav-btn" id="overlay-retry" hidden>↻ RETRY</button>
+        <button type="button" class="nav-btn danger" id="overlay-signout" hidden>SIGN OUT / SWITCH ACCOUNT</button>
+        <a href="/isc/" class="nav-btn">BACK TO ISC</a>
+      </div>
     </div>
   </div>
 
@@ -122,6 +129,7 @@
         <a href="#personnel">PERSONNEL</a>
         <a href="#logs">LOGS</a>
         <a href="#threats">THREATS</a>
+        <a href="#records">RECORDS</a>
         <a href="#registry">REGISTRY</a>
       </div>
       <button type="button" class="nav-btn danger" id="sign-out">SIGN OUT →</button>
@@ -224,6 +232,20 @@
         </div>
 
       </div><!-- /.dash-grid -->
+
+      <!-- ═══════════════════════════════════
+           ISC RECORDS — live from the national register
+      ═══════════════════════════════════ -->
+      <div class="panel reveal intel-records" id="records">
+        <div class="panel-hdr">
+          <span>ISC_RECORDS &nbsp;//&nbsp; ON FILE</span>
+          <span class="panel-tag" id="rec-count">— DOCUMENTS</span>
+        </div>
+        <ul class="record-list" id="intel-records">
+          <li class="reg-state">// LOADING REGISTER...</li>
+        </ul>
+        <p class="intel-records-foot">Read from the national register. To add a record, add a row to the Document Register sheet and <code>_data/documents.yml</code> in the root repo.</p>
+      </div>
 
       <!-- ═══════════════════════════════════
            CITIZEN REGISTRY — full width

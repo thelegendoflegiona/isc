@@ -1263,6 +1263,18 @@ main { flex: 1; display: flex; flex-direction: column; }
   letter-spacing: 0.14em;
   color: var(--text-dim, #555);
 }
+#login-overlay.overlay-alert .redirect-inner { max-width: 560px; padding: 0 24px; }
+#login-overlay.overlay-alert .redirect-msg { font-size: 14px; color: var(--red); }
+#login-overlay.overlay-alert .redirect-note { font-size: 11px; line-height: 1.8; letter-spacing: 0.06em; color: var(--text-muted, #aaa); text-transform: none; }
+#login-overlay .overlay-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 24px; }
+#login-overlay .overlay-actions[hidden], #login-overlay .overlay-actions [hidden] { display: none; }
+
+/* ISC records panel on the internal portal */
+.intel-records { margin-top: 2px; }
+.intel-records .record-list { margin-top: 4px; }
+.intel-records .record-row { grid-template-columns: 130px 1fr auto; padding: 14px 0; }
+.intel-records-foot { margin-top: 14px; font-size: 10px; letter-spacing: 0.06em; color: var(--text-dim); }
+.intel-records-foot code { color: var(--text-muted); }
 
 /* ══════════════════════════════════════
    ANIMATIONS
@@ -1675,7 +1687,7 @@ body.screen-hidden #main-content { filter: blur(20px); }
 @media (max-width: 768px) {
   .lineage { grid-template-columns: 1fr; }
   .lineage-step:not(:last-child)::after { content: '↓'; right: auto; left: 50%; top: auto; bottom: -13px; transform: translateX(-50%); }
-  .record-row { grid-template-columns: 1fr; gap: 8px; }
+  .record-row, .intel-records .record-row { grid-template-columns: 1fr; gap: 8px; }
   .footer-meta { text-align: left; }
 
   /* Section links stay reachable on phones: a scrolling strip under the nav */

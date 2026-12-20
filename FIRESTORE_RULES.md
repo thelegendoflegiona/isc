@@ -11,21 +11,12 @@ The System, Personnel, Logs and Threats panels on `/isc/intel/` read and write
 the `isc_board` collection. Only accounts whose `admins/{uid}` document has
 `role` set to `super-admin` or `isc-officer` may use it.
 
-Paste this **inside** the existing `match /databases/{database}/documents { … }`
-block, next to your other `match` rules. Do not paste a second
-`rules_version` or `service` line.
+Your rules already define `isIscOfficer()` (role `super-admin` or
+`isc-officer`; a doc with no role counts as super-admin in the rules). Paste
+this **inside** `match /databases/{database}/documents { … }`, under the
+`isc_clearance` block:
 
 ```
-    // ── ISC live panels (/isc/intel/) ──────────────────────────────
-    function iscBoardRole() {
-      return request.auth != null
-        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-        ? get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.get('role', '')
-        : '';
-    }
-    function isIscStaff() {
-      return iscBoardRole() in ['super-admin', 'isc-officer'];
-    }
     function validIscBoardEntry() {
       let d = request.resource.data;
       return d.keys().hasOnly(['panel', 'title', 'sub', 'body', 'tag', 'level', 'order', 'updatedAt', 'updatedBy'])
@@ -40,10 +31,15 @@ block, next to your other `match` rules. Do not paste a second
         && d.updatedBy == request.auth.token.email;
     }
     match /isc_board/{entryId} {
-      allow read, delete: if isIscStaff();
-      allow create, update: if isIscStaff() && validIscBoardEntry();
+      allow read, delete: if isIscOfficer();
+      allow create, update: if isIscOfficer() && validIscBoardEntry();
     }
 ```
+
+Tested in the Firestore emulator (20 Dec 2026): isc-officer and super-admin
+can add, edit, delete; dept-admin, a role of "admin", and signed-out visitors
+are refused; a spoofed `updatedBy`, extra fields, a bad panel or an empty
+title are refused.
 
 Then press **Publish**. Open `/isc/intel/` and the status line under the four
 panels should say "LIVE PANELS ARE EMPTY". Press **Import current entries**
@@ -60,6 +56,10 @@ with no `role` field. Every document in `admins` needs one of these:
 | `super-admin` | yes                 | yes        |
 | `dept-admin`  | yes                 | no         |
 | `isc-officer` | no                  | yes        |
+| `paizshop-admin` | no               | no (Paiz Shop only) |
+
+A role of `"admin"` (the example in the old rules comment) is **not** one of
+these and gets no access to either portal. Change it to `super-admin`.
 
 To set one: go to Firestore, open `admins`, then the account's document, then
 **Add field**: `role` (string) = `super-admin`.

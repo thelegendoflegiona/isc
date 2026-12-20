@@ -370,6 +370,9 @@ footer {
 }
 
 footer p { font-size: 10px; letter-spacing: 0.12em; color: var(--text-dim); text-transform: uppercase; }
+/* Malaysian-law review (Dec 2026): ISC must never pass for a real agency. */
+footer p.footer-disclaimer { flex-basis: 100%; order: 99; font-size: 9px; letter-spacing: 0.04em; line-height: 1.7; text-transform: none; opacity: 0.8; }
+footer p.footer-disclaimer a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
 .footer-links { display: flex; gap: 24px; flex-wrap: wrap; }
 

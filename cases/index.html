@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Case Tracker &amp; Most Wanted | ISC</title>
+  <meta name="description" content="Public ISC case tracker for The Legend of Legiona, a Minecraft roleplay nation: in-game cases, rule breaches, commendations and the Most Wanted board. In-game events and in-game names only. Not a real agency.">
+  <link rel="canonical" href="https://thelegendoflegiona.github.io/isc/cases/">
+  <meta property="og:title" content="Case Tracker &amp; Most Wanted — ISC">
+  <meta property="og:description" content="In-game cases and the Most Wanted board of The Legend of Legiona's roleplay agency.">
+  <meta property="og:url" content="https://thelegendoflegiona.github.io/isc/cases/">
+  <meta property="og:image" content="https://thelegendoflegiona.github.io/isc/assets/images/ISC_LOGO.png">
+  <meta property="og:image:width" content="500">
+  <meta property="og:image:height" content="500">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Legend of Legiona">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Case Tracker &amp; Most Wanted — ISC">
+  <meta name="twitter:description" content="In-game cases and the Most Wanted board of The Legend of Legiona's roleplay agency.">
+  <meta name="twitter:image" content="https://thelegendoflegiona.github.io/isc/assets/images/ISC_LOGO.png">
+  <link rel="icon" type="image/png" href="/isc/assets/images/ISC_LOGO.png">
+  <meta name="theme-color" content="#c8962a">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600&family=Teko:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/brand/v1/lol.css">
+  <link rel="stylesheet" href="/isc/assets/css/style.css">
+  <script type="module" src="/gov/assets/js/stats.js"></script>
+</head>
+<body data-lol-register="agency">
+  <script src="/brand/v1/network-bar.js"></script>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <nav class="site-nav" aria-label="ISC">
+    <a href="/isc/" class="brand">
+      <img src="/isc/assets/images/ISC_LOGO.png" alt="" width="28" height="28">
+      <div>
+        <span class="brand-label">ISC</span>
+        <span class="brand-sub">Case Tracker</span>
+      </div>
+    </a>
+    <a href="/isc/" class="nav-btn">← ISC HOME</a>
+  </nav>
+
+  <main id="main">
+    <header class="search-hero">
+      <div class="page-inner">
+        <div class="eyebrow">ISC-OPEN &nbsp;//&nbsp; PUBLIC CASE LEDGER</div>
+        <h1 class="search-h1">Case<br><em>Tracker.</em></h1>
+        <p class="search-sub">In-game cases, rule breaches and commendations that ISC officers have approved for public view, and the players on the Most Wanted board. Everything here happened inside our Minecraft roleplay world.</p>
+
+        <aside class="cases-notice" aria-labelledby="cases-notice-h">
+          <h2 class="cases-notice-h" id="cases-notice-h">Read this first</h2>
+          <ul>
+            <li><strong>Roleplay only.</strong> These are in-game events on a Minecraft server, listed by in-game name. They are not records of any real-world offence, and ISC is not a real police or security agency.</li>
+            <li><strong>Open is not guilty.</strong> A player named in an open case has not been found to have done anything. Only entries marked <em>proven</em> or <em>admitted</em> are findings.</li>
+            <li><strong>Your right to reply.</strong> If you are listed and think an entry is wrong, or you want it taken down, write to us through the <a href="/legal/privacy/">privacy notice</a>. We answer within 21 days. Files are reviewed at least once a year and are hidden from this page once their review date passes.</li>
+          </ul>
+        </aside>
+      </div>
+    </header>
+
+    <dl class="stats-strip" aria-label="Case tracker totals">
+      <div class="stats-item">
+        <dt class="stats-lbl">Public entries</dt>
+        <dd class="stats-val" id="st-total">—</dd>
+      </div>
+      <div class="stats-item">
+        <dt class="stats-lbl">Open cases</dt>
+        <dd class="stats-val" id="st-open">—</dd>
+      </div>
+      <div class="stats-item">
+        <dt class="stats-lbl">Closed</dt>
+        <dd class="stats-val" id="st-closed">—</dd>
+      </div>
+      <div class="stats-item">
+        <dt class="stats-lbl">Commendations</dt>
+        <dd class="stats-val" id="st-merit">—</dd>
+      </div>
+    </dl>
+
+    <section class="results-wrap wanted-wrap" aria-labelledby="wanted-h">
+      <div class="page-inner">
+        <div class="cases-sec-hdr">
+          <h2 class="cases-h2" id="wanted-h">Most Wanted</h2>
+          <p class="cases-sec-sub">Players ISC wants to speak to about in-game events. Listing is not a finding of guilt.</p>
+        </div>
+        <div class="wanted-grid" id="wanted-grid" aria-live="polite">
+          <p class="cases-empty">// LOADING…</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="results-wrap" aria-labelledby="ledger-h">
+      <div class="page-inner">
+        <div class="cases-sec-hdr">
+          <h2 class="cases-h2" id="ledger-h">Case ledger</h2>
+          <p class="cases-sec-sub">Newest first. Record numbers link to the declassified file when one exists in the <a href="/isc/search/">archive</a>.</p>
+        </div>
+
+        <form class="cases-controls" role="search" aria-label="Filter the case ledger" onsubmit="return false">
+          <label class="cases-field">
+            <span>Search</span>
+            <input type="search" class="reg-input" id="cases-q" placeholder="PLAYER, TITLE OR ISC NUMBER" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="cases-field">
+            <span>Type</span>
+            <select class="reg-select" id="cases-type">
+              <option value="">ALL TYPES</option>
+              <option value="case">CASE</option>
+              <option value="offence">RULE BREACH</option>
+              <option value="allegation">ALLEGATION</option>
+              <option value="sanction">SANCTION</option>
+              <option value="merit">COMMENDATION</option>
+              <option value="appointment">APPOINTMENT</option>
+            </select>
+          </label>
+          <label class="cases-field">
+            <span>State</span>
+            <select class="reg-select" id="cases-state">
+              <option value="">OPEN AND CLOSED</option>
+              <option value="open">OPEN</option>
+              <option value="closed">CLOSED</option>
+            </select>
+          </label>
+        </form>
+
+        <div class="cases-filter-note" id="cases-player" hidden></div>
+        <p class="results-count" id="cases-count" aria-live="polite">LOADING THE LEDGER…</p>
+        <ol class="cases-list" id="cases-list"></ol>
+
+        <div class="state-box" id="cases-state-box" hidden>
+          <p id="cases-state-msg">—</p>
+          <button type="button" class="hint-tag" id="cases-retry" hidden>↻ TRY AGAIN</button>
+        </div>
+
+        <noscript><p class="state-box">The case tracker needs JavaScript to load the ledger.</p></noscript>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© <span data-year>2026</span> Internal Security Control &nbsp;//&nbsp; Public Case Tracker</p>
+    <div class="footer-links">
+      <a href="/isc/">ISC Home</a>
+      <a href="/isc/national/">National Archive</a>
+      <a href="/isc/search/">Archive Search</a>
+      <a href="/gov/">Gov Portal</a>
+    </div>
+  <p class="footer-disclaimer">ISC is a roleplay agency in a Minecraft community. It is not a real security, police or intelligence agency and is not affiliated with PDRM, MCMC, the Government of Malaysia or any Malaysian authority. Records describe in-game events only. Not an official Minecraft product. <a href="/legal/">Legal &amp; Safety</a> · <a href="/legal/privacy/">Privacy</a> · <a href="/legal/terms/">Terms</a></p>
+  </footer>
+  <div data-lol-footer></div>
+
+  <script src="/gov/assets/js/avatar.js"></script>
+  <script src="/isc/assets/js/isc.js"></script>
+  <script type="module" src="/isc/assets/js/cases.js"></script>
+</body>
+</html>

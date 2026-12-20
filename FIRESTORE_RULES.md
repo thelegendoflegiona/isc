@@ -87,7 +87,9 @@ project files as `isc-admin/firestore.rules`.
       let d = request.resource.data;
       let f = ['ign', 'aliases', 'citizenId', 'standing', 'summary', 'entries', 'reviewBy', 'updatedAt', 'updatedBy'];
       return iscKeyOk(key)
-        && d.keys().hasOnly(f) && d.keys().hasAll(f)
+        && d.keys().hasOnly(f.concat(['wanted', 'wantedReason'])) && d.keys().hasAll(f)
+        && (!('wanted' in d) || d.wanted is bool)
+        && (!('wantedReason' in d) || (d.wantedReason is string && d.wantedReason.size() <= 200))
         && d.ign is string && d.ign.size() > 0 && d.ign.size() <= 40
         && d.aliases is list && d.aliases.size() <= 10
         && d.citizenId is string && d.citizenId.size() <= 40
@@ -123,10 +125,54 @@ project files as `isc-admin/firestore.rules`.
     }
 ```
 
+## Public case tracker (`isc_public`)
+
+The public page `/isc/cases/` reads `isc_public`. The portal writes one doc
+there per player, in the same batch as the file, but **only** while an
+officer has pressed PUBLISH on at least one entry or listed the file on Most
+Wanted. It holds the in-game name, standing, the Most Wanted flag and public
+reason, the review date, and the published entries (date, type, status,
+title, public text, record number). Never the internal "What happened" text,
+the source, aliases, the citizen ID or the officer's email.
+
+Paste this next to the Player files block (and replace `validIscDossier`
+above, which now also allows the optional `wanted` / `wantedReason` fields):
+
+```
+    function validIscPublic(key) {
+      let d = request.resource.data;
+      let f = ['ign', 'standing', 'wanted', 'wantedReason', 'reviewBy', 'entries', 'updatedAt'];
+      let file = getAfter(/databases/$(database)/documents/isc_dossiers/$(key)).data;
+      return iscKeyOk(key)
+        && d.keys().hasOnly(f) && d.keys().hasAll(f)
+        && existsAfter(/databases/$(database)/documents/isc_dossiers/$(key))
+        && d.ign == file.ign
+        && d.standing == file.standing
+        && d.reviewBy == file.reviewBy
+        && d.wanted is bool
+        && (d.wanted == false || (d.standing in ['watch', 'barred'] && file.get('wanted', false) == true))
+        && d.wantedReason is string && d.wantedReason.size() <= 200
+        && (d.wanted == true || d.wantedReason == '')
+        && d.entries is list && d.entries.size() <= 150
+        && (d.wanted == true || d.entries.size() > 0)
+        && d.updatedAt == request.time;
+    }
+    match /isc_public/{key} {
+      allow get, list: if true;
+      allow delete: if isIscOfficer();
+      allow create, update: if isIscOfficer() && validIscPublic(key);
+    }
+```
+
+Until these rules are published, ordinary edits to files that have nothing
+public keep working; PUBLISH and Most Wanted fail with "Firestore refused the
+change", and the public page says the tracker is not switched on yet.
+
 | Collection | Read | Write |
 |---|---|---|
 | `isc_dossiers` (full file) | super-admin, isc-officer | super-admin, isc-officer |
 | `isc_standing` (standing + counts only) | super-admin, dept-admin, isc-officer | super-admin, isc-officer |
+| `isc_public` (approved entries only) | anyone | super-admin, isc-officer, only alongside the file |
 
 Privacy: files hold in-game names and in-game roleplay events only. Never
 phone numbers, real names, schools or coordinates (the editor refuses text

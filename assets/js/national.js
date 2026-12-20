@@ -11,7 +11,15 @@
   var list = document.getElementById('isc-records');
   if (!list || !window.fetch) return;
 
-  var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  // Bahasa Malaysia page (/isc/ms/national/): BM labels and month names.
+  // Document titles in the register are English only, so they are marked lang="en".
+  var BM = document.documentElement.lang === 'ms';
+  var MONTHS = BM
+    ? ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember']
+    : ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var L = BM
+    ? { read: 'BACA', original: 'ASAL', originalFile: 'fail asal', newTab: '(dibuka dalam tab baharu)', formerly: 'dahulunya' }
+    : { read: 'READ', original: 'ORIGINAL', originalFile: 'original file', newTab: '(opens in a new tab)', formerly: 'formerly' };
 
   function formatDate(d) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || ''));
@@ -30,7 +38,7 @@
     a.href = href;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
-    a.appendChild(el('span', 'visually-hidden', srLabel + ' (opens in a new tab)'));
+    a.appendChild(el('span', 'visually-hidden', srLabel + ' ' + L.newTab));
     return a;
   }
 
@@ -50,13 +58,14 @@
       var li = el('li', 'record-row');
       li.appendChild(el('span', 'record-ref', d.ref));
       var title = el('span', 'record-title', d.title);
+      if (BM) title.setAttribute('lang', 'en');
       title.appendChild(el('small', null,
         [d.type, formatDate(d.date), d.status].filter(Boolean).join(' · ') +
-        (d.former_ref ? ' · formerly ' + d.former_ref : '')));
+        (d.former_ref ? ' · ' + L.formerly + ' ' + d.former_ref : '')));
       li.appendChild(title);
       var links = el('span', 'record-links');
-      if (d.doc) links.appendChild(link('https://docs.google.com/document/d/' + encodeURIComponent(d.doc) + '/view', 'READ', d.ref));
-      if (d.original) links.appendChild(link('https://drive.google.com/file/d/' + encodeURIComponent(d.original) + '/view', 'ORIGINAL', d.ref + ' original file'));
+      if (d.doc) links.appendChild(link('https://docs.google.com/document/d/' + encodeURIComponent(d.doc) + '/view', L.read, d.ref));
+      if (d.original) links.appendChild(link('https://drive.google.com/file/d/' + encodeURIComponent(d.original) + '/view', L.original, d.ref + ' ' + L.originalFile));
       li.appendChild(links);
       frag.appendChild(li);
     });

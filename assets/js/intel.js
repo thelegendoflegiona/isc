@@ -46,10 +46,67 @@
     if (window._signOut) window._signOut();
   });
 
+  /* ═══════════════════════════════════════════════════════
+     OVERLAY STATES — checking / denied / unreachable
+     The overlay used to sit on "VERIFYING CLEARANCE" forever if
+     Firebase never loaded, and a denied account got a blank page
+     with no way out. Now both end on a message with actions.
+  ═══════════════════════════════════════════════════════ */
+  var settled = false;
+
+  function overlayState(msg, note, opts) {
+    opts = opts || {};
+    var o = $('login-overlay');
+    if (!o) return;
+    o.style.display = 'flex';
+    o.style.opacity = '1';
+    o.classList.add('overlay-alert');
+    o.setAttribute('role', 'alert');
+    $('overlay-msg').textContent = msg;
+    $('overlay-note').textContent = note || '';
+    $('overlay-actions').hidden = false;
+    $('overlay-retry').hidden = !opts.retry;
+    $('overlay-signout').hidden = !opts.signOut;
+  }
+
+  window.iscShowDenied = function (info) {
+    settled = true;
+    overlayState(
+      '// ACCESS DENIED',
+      (info && info.reason ? info.reason : 'This account cannot open the ISC portal.') +
+        (info && info.email ? '  SIGNED IN AS ' + info.email + '.' : ''),
+      { signOut: true, retry: info && info.code === 'lookup-failed' }
+    );
+  };
+
+  var AUTH_TIMEOUT_MS = 12000;
+  setTimeout(function () {
+    if (settled || portalOpen()) return;
+    overlayState(
+      '// SECURE LINK UNAVAILABLE',
+      window.__iscGuardLoaded
+        ? 'Firebase did not answer in time. Check your connection and retry.'
+        : 'The sign-in service could not be loaded. A blocker extension or a bad connection may be stopping it.',
+      { retry: true, signOut: !!window.__iscGuardLoaded }
+    );
+  }, AUTH_TIMEOUT_MS);
+
+  if ($('overlay-retry')) $('overlay-retry').addEventListener('click', function () { window.location.reload(); });
+  if ($('overlay-signout')) $('overlay-signout').addEventListener('click', function () {
+    this.disabled = true;
+    this.textContent = 'SIGNING OUT…';
+    if (window._signOut) window._signOut();
+    else window.location.href = '/gov/login/?redirect=' + encodeURIComponent(window.location.pathname);
+  });
+
   /* ── Called by the auth module once access is granted ── */
   window.onAdminReady = function () {
+    settled = true;
+    var o = $('login-overlay');
+    if (o) o.classList.remove('overlay-alert');
     if (window.iscTick) window.iscTick();
     loadRegistry();
+    loadRecords();
     setTimeout(function () {
       document.querySelectorAll('#main-content .reveal').forEach(function (el, i) {
         setTimeout(function () { el.classList.add('visible'); }, i * 90);
@@ -167,6 +224,45 @@
         '<span class="reg-date">' + esc(c.issuedDate || '—') + '</span>' +
       '</div>';
     }).join('');
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     ISC RECORDS — every ISC-YYYY-NNNN document in the national
+     register (/data/documents.json), newest first.
+  ═══════════════════════════════════════════════════════ */
+  var MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  function fmtDate(d) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || ''));
+    return m ? (+m[3]) + ' ' + MONTHS[+m[2] - 1] + ' ' + m[1] : String(d || '');
+  }
+
+  function loadRecords() {
+    var list = $('intel-records');
+    if (!list || !window.fetch) return;
+    fetch('/data/documents.json', { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (docs) {
+        var rows = (Array.isArray(docs) ? docs : []).filter(function (d) {
+          return d && /^ISC-/.test(String(d.ref || ''));
+        }).sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+        var cnt = $('rec-count');
+        if (cnt) cnt.textContent = rows.length + ' DOCUMENT' + (rows.length !== 1 ? 'S' : '');
+        if (!rows.length) { list.innerHTML = '<li class="reg-state">// NO ISC RECORDS IN THE REGISTER</li>'; return; }
+        list.innerHTML = rows.map(function (d) {
+          var links = '';
+          if (d.doc) links += '<a href="https://docs.google.com/document/d/' + encodeURIComponent(d.doc) + '/view" target="_blank" rel="noopener noreferrer">READ <span class="visually-hidden">' + esc(d.ref) + ' (opens in a new tab)</span></a>';
+          if (d.original) links += '<a href="https://drive.google.com/file/d/' + encodeURIComponent(d.original) + '/view" target="_blank" rel="noopener noreferrer">ORIGINAL <span class="visually-hidden">' + esc(d.ref) + ' original (opens in a new tab)</span></a>';
+          return '<li class="record-row">' +
+            '<span class="record-ref">' + esc(d.ref) + '</span>' +
+            '<span class="record-title">' + esc(d.title) +
+              '<small>' + esc([d.type, d.issuer, fmtDate(d.date), d.status].filter(Boolean).join(' · ')) + '</small></span>' +
+            '<span class="record-links">' + links + '</span>' +
+          '</li>';
+        }).join('');
+      })
+      .catch(function () {
+        list.innerHTML = '<li class="reg-state reg-error">// REGISTER UNAVAILABLE — SEE <a href="/isc/national/#records-h">/isc/national/</a></li>';
+      });
   }
 
   /* ── CSV export of the rows currently shown ── */

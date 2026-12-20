@@ -71,3 +71,64 @@ The registry panel only reads `citizens_private`. If an `isc-officer` sees
 super-admins only. Add `isc-officer` to the read condition. Never give
 `isc-officer` write access there, because the gov dashboard is the only place
 that should change citizen records.
+
+## Player files (`isc_dossiers`, `isc_standing`)
+
+The **Player files** panel on `/isc/intel/` keeps one conduct file per player,
+keyed by in-game name. Paste this into your rules next to the `isc_board`
+block and publish. The full, tested rules file (25 emulator checks) is in the
+project files as `isc-admin/firestore.rules`.
+
+```
+    function iscKeyOk(key) {
+      return key.matches('^[a-z0-9_]{1,40}$');
+    }
+    function validIscDossier(key) {
+      let d = request.resource.data;
+      let f = ['ign', 'aliases', 'citizenId', 'standing', 'summary', 'entries', 'reviewBy', 'updatedAt', 'updatedBy'];
+      return iscKeyOk(key)
+        && d.keys().hasOnly(f) && d.keys().hasAll(f)
+        && d.ign is string && d.ign.size() > 0 && d.ign.size() <= 40
+        && d.aliases is list && d.aliases.size() <= 10
+        && d.citizenId is string && d.citizenId.size() <= 40
+        && d.summary is string && d.summary.size() <= 1000
+        && d.standing in ['commended', 'clear', 'caution', 'watch', 'barred']
+        && d.entries is list && d.entries.size() <= 150
+        && d.reviewBy is string && (d.reviewBy == '' || d.reviewBy.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))
+        && d.updatedAt == request.time
+        && d.updatedBy == request.auth.token.email;
+    }
+    match /isc_dossiers/{key} {
+      allow read, delete: if isIscOfficer();
+      allow create, update: if isIscOfficer() && validIscDossier(key);
+    }
+    function validIscStanding(key) {
+      let d = request.resource.data;
+      let f = ['ign', 'citizenId', 'standing', 'offences', 'merits', 'open', 'updatedAt', 'updatedBy'];
+      return iscKeyOk(key)
+        && d.keys().hasOnly(f) && d.keys().hasAll(f)
+        && d.ign is string && d.ign.size() > 0 && d.ign.size() <= 40
+        && d.citizenId is string && d.citizenId.size() <= 40
+        && d.standing in ['commended', 'clear', 'caution', 'watch', 'barred']
+        && d.offences is int && d.offences >= 0 && d.offences <= 999
+        && d.merits is int && d.merits >= 0 && d.merits <= 999
+        && d.open is int && d.open >= 0 && d.open <= 999
+        && d.updatedAt == request.time
+        && d.updatedBy == request.auth.token.email;
+    }
+    match /isc_standing/{key} {
+      allow read: if hasAdminRole(['super-admin', 'dept-admin', 'isc-officer']);
+      allow delete: if isIscOfficer();
+      allow create, update: if isIscOfficer() && validIscStanding(key);
+    }
+```
+
+| Collection | Read | Write |
+|---|---|---|
+| `isc_dossiers` (full file) | super-admin, isc-officer | super-admin, isc-officer |
+| `isc_standing` (standing + counts only) | super-admin, dept-admin, isc-officer | super-admin, isc-officer |
+
+Privacy: files hold in-game names and in-game roleplay events only. Never
+phone numbers, real names, schools or coordinates (the editor refuses text
+that looks like a phone number). The seed data is **not** in this repo; import
+it from the private project file with **IMPORT JSON**.

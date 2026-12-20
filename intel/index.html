@@ -131,6 +131,7 @@
         <a href="#logs">LOGS</a>
         <a href="#threats">THREATS</a>
         <a href="#records">RECORDS</a>
+        <a href="#files">FILES</a>
         <a href="#registry">REGISTRY</a>
       </div>
       <button type="button" class="nav-btn danger" id="sign-out">SIGN OUT →</button>
@@ -271,6 +272,78 @@
       </div>
 
       <!-- ═══════════════════════════════════
+           PLAYER FILES — conduct records per player (intel-dossiers.js).
+           Admin-only data in Firestore; nothing here is in the repo.
+      ═══════════════════════════════════ -->
+      <div class="reg-panel reveal files-panel" id="files">
+        <div class="reg-panel-hdr">
+          <span>PLAYER_FILES &nbsp;//&nbsp; CONDUCT RECORDS</span>
+          <div class="reg-controls">
+            <label for="files-search" class="visually-hidden">Search player files</label>
+            <input type="search" class="reg-input" id="files-search" placeholder="SEARCH NAME OR CITIZEN ID..." autocomplete="off" spellcheck="false">
+            <label for="files-standing" class="visually-hidden">Standing</label>
+            <select class="reg-select" id="files-standing">
+              <option value="">ALL STANDING</option>
+              <option value="commended">COMMENDED</option>
+              <option value="clear">CLEAR</option>
+              <option value="caution">CAUTION</option>
+              <option value="watch">WATCH</option>
+              <option value="barred">BARRED</option>
+            </select>
+            <button type="button" class="reg-refresh" id="files-refresh">↻ REFRESH</button>
+            <button type="button" class="reg-refresh" id="files-new" hidden>+ NEW FILE</button>
+            <button type="button" class="reg-refresh" id="files-import-btn" hidden>⇧ IMPORT JSON</button>
+            <input type="file" id="files-import" accept="application/json,.json" hidden>
+            <button type="button" class="reg-refresh" id="files-export" hidden>⇩ EXPORT JSON</button>
+            <span class="reg-panel-tag" id="files-count" aria-live="polite">— FILES</span>
+          </div>
+        </div>
+        <div class="board-status files-status" id="files-status" role="status" aria-live="polite"></div>
+        <div class="file-col-hdr" aria-hidden="true">
+          <span>PLAYER</span><span>GOVERNMENT RECORD</span><span>STANDING</span><span>RECORD</span><span>LAST ENTRY</span>
+        </div>
+        <div id="files-body">
+          <div class="reg-state">// AWAITING AUTHENTICATION</div>
+        </div>
+        <p class="files-disclaimer">Records describe in-game roleplay events on a Minecraft server only. They are not allegations of any real-world offence.</p>
+        <p class="intel-records-foot">In-game names only. Never add phone numbers, real names, schools, coordinates or passwords. Each citizen's standing (not the details) is shared with the government console. Players can ask to see or correct their file: see the <a href="/legal/privacy/">privacy notice</a>.</p>
+      </div>
+
+      <!-- One player's file -->
+      <dialog class="board-dialog file-dialog" id="file-dialog" aria-labelledby="file-h">
+        <div class="file-dialog-top">
+          <div>
+            <div class="eyebrow">ISC PLAYER FILE // RESTRICTED</div>
+            <div class="board-dialog-h file-h" id="file-h">—</div>
+            <div class="file-meta" id="file-meta"></div>
+          </div>
+          <button type="button" class="board-btn" id="file-close" aria-label="Close file">✕ CLOSE</button>
+        </div>
+        <div class="file-gov" id="file-gov"></div>
+        <p class="file-summary" id="file-summary" hidden></p>
+        <div class="file-tools">
+          <button type="button" class="board-btn" id="file-add">+ ADD ENTRY</button>
+          <button type="button" class="board-btn" id="file-edit">EDIT FILE</button>
+          <button type="button" class="board-btn danger" id="file-delete">DELETE FILE</button>
+        </div>
+        <ol class="file-entries" id="file-entries"></ol>
+        <p class="files-disclaimer">In-game roleplay events only. Not allegations of any real-world offence.</p>
+      </dialog>
+
+      <!-- Editor for a file or one entry -->
+      <dialog class="board-dialog" id="fx-dialog" aria-labelledby="fx-h">
+        <form method="dialog" id="fx-form" novalidate>
+          <div class="board-dialog-h" id="fx-h">EDIT</div>
+          <div id="fx-fields"></div>
+          <p class="board-err" id="fx-err" hidden></p>
+          <div class="board-dialog-actions">
+            <button type="button" class="board-btn" id="fx-cancel">CANCEL</button>
+            <button type="submit" class="nav-btn" id="fx-save">SAVE</button>
+          </div>
+        </form>
+      </dialog>
+
+      <!-- ═══════════════════════════════════
            CITIZEN REGISTRY — full width
       ═══════════════════════════════════ -->
       <div class="reg-panel reveal" id="registry">
@@ -345,6 +418,7 @@
   <script src="/isc/assets/js/isc.js"></script>
   <script src="/isc/assets/js/intel.js"></script>
   <script src="/isc/assets/js/intel-board.js"></script>
+  <script src="/isc/assets/js/intel-dossiers.js"></script>
 
 </body>
 </html>

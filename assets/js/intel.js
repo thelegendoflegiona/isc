@@ -153,6 +153,9 @@
           citizens.push(data);
         });
         citizens.sort(function (a, b) { return a.id.localeCompare(b.id); });
+        // Shared with intel-dossiers.js, which links player files to citizens.
+        window._iscCitizens = citizens;
+        document.dispatchEvent(new Event('isc:citizens'));
         var exp = $('reg-export');
         if (exp) exp.disabled = !citizens.length;
         renderSummary();
@@ -192,6 +195,15 @@
     });
   }
 
+  // A small button on citizens who have an ISC player file (intel-dossiers.js).
+  var FILE_CLS = { commended: 'on', clear: 'on', caution: 'warn', watch: 'warn', barred: 'off' };
+  function fileButton(c) {
+    var f = typeof window.iscFileFor === 'function' ? window.iscFileFor(c) : null;
+    if (!f) return '';
+    return '<button type="button" class="reg-file st-tag ' + (FILE_CLS[f.standing] || 'warn') + '" data-file-key="' + esc(f.key) + '"' +
+      ' title="Open ISC player file">FILE · ' + esc(String(f.standing || '').toUpperCase()) + '</button>';
+  }
+
   function filterRegistry() {
     var filtered = currentFilter();
     var countEl = $('reg-count');
@@ -216,6 +228,7 @@
         '<span class="reg-name">' +
           (avatarSrc ? '<img src="' + esc(avatarSrc) + '" alt="" width="20" height="20" loading="lazy" onerror="this.style.display=\'none\'">' : '') +
           '<span>' + esc(c.username || '—') + '</span>' +
+          fileButton(c) +
         '</span>' +
         '<span class="reg-clr" title="Clearance">' + esc(CLR_LABEL[tier] || 'CL-?') + '</span>' +
         '<span class="st-tag ' + tagCls + '">' + esc(status.toUpperCase()) + '</span>' +
@@ -225,6 +238,8 @@
       '</div>';
     }).join('');
   }
+
+  window.iscRenderRegistry = function () { if (citizens.length) filterRegistry(); };
 
   /* ═══════════════════════════════════════════════════════
      ISC RECORDS — every ISC-YYYY-NNNN document in the national

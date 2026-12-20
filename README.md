@@ -9,6 +9,7 @@ The Legend of Legiona. Served by GitHub Pages at
 | Home | `/isc/` | Front door and links to the three portals |
 | National Access | `/isc/national/` | Founding declaration (ISC-2023-0001), mandate, lineage PPTL → TLIO → ISC, timeline, ISC documents |
 | Archive Search | `/isc/search/` | Declassified ISC files plus every document in the national register |
+| Case Tracker | `/isc/cases/` | Public case ledger and Most Wanted board: only Player file entries an officer pressed PUBLISH on (Firestore `isc_public`) |
 | Internal Portal | `/isc/intel/` | Officers only: live System / Personnel / Logs / Threats panels (editable), ISC records, citizen registry |
 | 404 | any missing `/isc/...` path | "Record not found" page with an archive search box |
 
@@ -37,14 +38,17 @@ single domain, so it uses files that live in sibling repos:
 index.html            Home
 national/index.html   National Access
 search/index.html     Archive Search
+cases/index.html      Public Case Tracker and Most Wanted board
 intel/index.html      Internal Portal (Firebase config + auth module)
 404.html              Not-found page
 assets/css/style.css  All ISC styles
 assets/js/isc.js      Shared: MYT clock, footer year, scroll reveal
 assets/js/national.js National Access: ISC documents from the register
 assets/js/search.js   Archive Search: ISC files (ASSETS list) + register
+assets/js/cases.js    Case Tracker: reads the public isc_public collection
 assets/js/intel.js    Internal Portal: registry, filters, CSV export, sign-out, ISC records, denied/timeout screens
 assets/js/intel-board.js  Internal Portal: live editable panels (Firestore `isc_board`)
+assets/js/intel-dossiers.js  Internal Portal: Player files, PUBLISH / Most Wanted controls
 FIRESTORE_RULES.md    Rules to paste in the Firebase Console (isc_board, roles, registry)
 ```
 
@@ -55,6 +59,13 @@ FIRESTORE_RULES.md    Rules to paste in the Firebase Console (isc_board, roles, 
   `linkText`, `tags`, and optionally `link2` / `link2Text` for a second button).
 - **Add a law or official document:** add it to `_data/documents.yml` in the
   root site repo, not here.
+- **Publish a case:** on `/isc/intel/`, open a Player file and press
+  **PUBLISH** on an entry (or EDIT the entry and set "Show on the public case
+  tracker"). Add public text in the entry's "Public text" field; the internal
+  "What happened" text and the source never go public. To list a player on
+  **Most Wanted**, set their standing to WATCH or BARRED, then EDIT FILE and
+  set the Most Wanted option with a public reason. Notes can't be published.
+  Files past their review date are hidden from the tracker until reviewed.
 - **Timeline and history:** `national/index.html`. Dates were checked against
   the founding group's log and the root site's `_data/history.yml`; keep the
   two in step. Never publish phone numbers, real names or coordinates.

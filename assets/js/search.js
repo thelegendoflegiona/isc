@@ -7,6 +7,14 @@
 // link2 / link2Text: optional second button (e.g. the original PDF).
 const ASSETS = [
   {
+    category: "Case File",
+    title: "Public Case Tracker and Most Wanted board",
+    desc: "In-game cases, rule breaches and commendations that ISC officers have approved for public view, and the players on the Most Wanted board. In-game events and in-game names only; open cases are not findings.",
+    link: "/isc/cases/",
+    linkText: "OPEN TRACKER",
+    tags: ["case tracker cases ledger", "most wanted", "wanted", "rule breach", "commendation", "merit", "open cases", "player"]
+  },
+  {
     category: "Legal Documentation",
     title: "Declaration of Establishment: TLIO (ISC-2023-0001)",
     desc: "The founding charter of The LoL Intelligence Organization (TLIO), signed 8 November 2023 in English and Bahasa Melayu by Faiz4224, Imii Kun and Dyno. Motto: \"Your Safety, Our Duty.\"",

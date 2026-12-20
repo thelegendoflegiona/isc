@@ -306,7 +306,7 @@
           <div class="reg-state">// AWAITING AUTHENTICATION</div>
         </div>
         <p class="files-disclaimer">Records describe in-game roleplay events on a Minecraft server only. They are not allegations of any real-world offence.</p>
-        <p class="intel-records-foot">In-game names only. Never add phone numbers, real names, schools, coordinates or passwords. Each citizen's standing (not the details) is shared with the government console. Players can ask to see or correct their file: see the <a href="/legal/privacy/">privacy notice</a>.</p>
+        <p class="intel-records-foot">In-game names only. Never add phone numbers, real names, schools, coordinates or passwords. Each citizen's standing (not the details) is shared with the government console. Nothing is public unless an officer presses PUBLISH on an entry or lists the file on Most Wanted; then only the title, date, type, status, record number and public text appear on the <a href="/isc/cases/">public case tracker</a>. Players can ask to see or correct their file: see the <a href="/legal/privacy/">privacy notice</a>.</p>
       </div>
 
       <!-- One player's file -->
@@ -320,6 +320,8 @@
           <button type="button" class="board-btn" id="file-close" aria-label="Close file">✕ CLOSE</button>
         </div>
         <div class="file-gov" id="file-gov"></div>
+        <p class="file-public" id="file-public"></p>
+        <p class="board-err" id="file-err" role="alert" hidden></p>
         <p class="file-summary" id="file-summary" hidden></p>
         <div class="file-tools">
           <button type="button" class="board-btn" id="file-add">+ ADD ENTRY</button>

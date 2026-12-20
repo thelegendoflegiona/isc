@@ -10,11 +10,35 @@ const ASSETS = [
     category: "Legal Documentation",
     title: "Declaration of Establishment: TLIO (ISC-2023-0001)",
     desc: "The founding charter of The LoL Intelligence Organization (TLIO), signed 8 November 2023 in English and Bahasa Melayu by Faiz4224, Imii Kun and Dyno. Motto: \"Your Safety, Our Duty.\"",
-    link: "https://docs.google.com/document/d/1hD8OB7sJ-wx6Cu3gggXaCrwhjJ1SBOhu3K68bS3wQ6k/view",
+    link: "https://docs.google.com/document/d/1yKycmSFj2Wfx_JJxAMoyXzgKDs9o3twvqL3O6ZGVT6w/view",
     linkText: "READ DOCUMENT",
     link2: "https://drive.google.com/file/d/13Vh0GT8TQECPdc80TUfAY7e5NtC7BYVP/view?usp=drive_link",
     link2Text: "ORIGINAL PDF",
     tags: ["declaration establishment tlio", "pernyataan penubuhan", "legal", "sovereignty", "legiona", "isc-2023-0001", "2023", "charter"]
+  },
+  {
+    category: "Declassified Report",
+    title: "PPTL Operations, 10–15 May 2023 (ISC-2023-0003)",
+    desc: "The full account of the PPTL, the secret unit formed on 10 May 2023 after the general election. It shows that Missions #001 to #003, the attacks on the palace site and the City sign on 11 and 12 May, were the PPTL's own operations. The group stood down on 15 May 2023.",
+    link: "https://docs.google.com/document/d/1pjzazNpbiNwAmRNjwkkZCPiRg3mdpgvz3spn99V3f88/view",
+    linkText: "READ REPORT",
+    tags: ["pptl operations declassified report", "isc-2023-0003", "mission 001 002 003", "palace", "sign", "bombing", "attack", "may", "2023"]
+  },
+  {
+    category: "Case File",
+    title: "First Case: Thefts inside The LoL, December 2023 (ISC-2023-0002)",
+    desc: "TLIO's first case file, opened on 24 December 2023 after reports of missing items. After a members' vote the case was handed to the server admins on 27 December; it closed in January 2024.",
+    link: "https://docs.google.com/document/d/1O8CCnIvqe7PG1Dqxga4o4OtF-GWf58j7engm8gCXNtI/view",
+    linkText: "READ CASE FILE",
+    tags: ["first case file theft", "isc-2023-0002", "tlio", "stolen items", "investigation", "december", "2023"]
+  },
+  {
+    category: "Agency Update",
+    title: "Notice of Reconstitution: TLIO becomes ISC (ISC-2026-0001)",
+    desc: "The formal notice that the T.L.I.O was reconstituted as the Internal Security Control on 2 March 2026, with jurisdiction over Kawaiisho.",
+    link: "https://docs.google.com/document/d/1jnfMHUQhTyX-gATUtbZ4IpmYOy-KdOtPF8-fD8zwrls/view",
+    linkText: "READ NOTICE",
+    tags: ["notice reconstitution isc", "isc-2026-0001", "tlio", "internal security control", "kawaiisho", "2026"]
   },
   {
     category: "Historical File",
@@ -27,10 +51,10 @@ const ASSETS = [
   {
     category: "Mission Brief",
     title: "Operation: Skyxion Shield",
-    desc: "A specialized drone protocol deployed in Skyxion Center for territory protection.",
+    desc: "A specialized drone protocol deployed in Skyxion Center for territory protection. Field image dated 9 March 2024.",
     link: "https://drive.google.com/file/d/1539_KS8-I6m2fBXlQlEkPBFhrN3Kv1Ky/view?usp=drive_link",
     linkText: "VIEW IMAGE",
-    tags: ["operation skyxion shield mission", "operation", "drones", "protection", "mission"]
+    tags: ["operation skyxion shield mission", "operation", "drones", "protection", "mission", "2024"]
   },
   {
     category: "Historical File",
@@ -51,17 +75,21 @@ const ASSETS = [
   {
     category: "Incident Report",
     title: "The First Unknown Attacks in The LoL City",
-    desc: "The small explosion was reported by The LoL people in The LoL City. Initial ISC response documentation.",
+    desc: "A small explosion reported by the people of The LoL City on 11 May 2023, the day the Presidential Palace site was destroyed. Declassified: this was PPTL Mission #001 (see ISC-2023-0003).",
     link: "https://drive.google.com/file/d/1HDTUudIP_rZ8IZDJWHLNCkTVulhci86r/view?usp=drive_link",
     linkText: "VIEW IMAGE",
-    tags: ["the lol city attacks", "explosion", "attack", "incident", "city", "the lol"]
+    link2: "https://docs.google.com/document/d/1pjzazNpbiNwAmRNjwkkZCPiRg3mdpgvz3spn99V3f88/view",
+    link2Text: "READ REPORT",
+    tags: ["the lol city attacks", "explosion", "attack", "incident", "city", "the lol", "presidential palace", "2023"]
   },
   {
     category: "Incident Report",
     title: "The LoL Sign Was Bombed",
-    desc: "The LoL City sign was bombed during the conflict of May 2023, as reported by a former The LoL President.",
+    desc: "The LoL City sign was bombed on 12 May 2023, during the conflict of UltraX2020's presidency, as reported by a former The LoL President. Declassified: this was a PPTL operation (see ISC-2023-0003).",
     link: "https://drive.google.com/file/d/1sUK1VVkDXsiBoxacP5eztT_n5SDPRWWr/view?usp=drive_link",
     linkText: "VIEW IMAGE",
+    link2: "https://docs.google.com/document/d/1pjzazNpbiNwAmRNjwkkZCPiRg3mdpgvz3spn99V3f88/view",
+    link2Text: "READ REPORT",
     tags: ["the lol city attacks", "bombing", "attack", "president", "conflict", "the lol", "sign", "2023"]
   },
   {
@@ -154,11 +182,13 @@ function registerToAsset(doc) {
   };
 }
 
-// The TLIO declaration is already in ASSETS with its intelligence
-// context, so the register copy of ISC-2023-0001 is skipped.
+// ISC records (ISC-YYYY-NNNN) are already in ASSETS with their
+// intelligence context, so their register copies are skipped.
+// A new ISC record not yet in ASSETS still shows up from the register.
 function mergeRegister(docs) {
   const have = new Set(ASSETS.map(a => a.title));
-  docs.filter(d => d && d.ref && d.ref !== 'ISC-2023-0001')
+  const known = new Set(ASSETS.map(a => (/\((ISC-\d{4}-\d{4})\)/.exec(a.title) || [])[1]).filter(Boolean));
+  docs.filter(d => d && d.ref && !known.has(d.ref))
       .map(registerToAsset)
       .forEach(a => { if (!have.has(a.title)) ASSETS.push(a); });
 }

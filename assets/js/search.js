@@ -27,10 +27,10 @@ const ASSETS = [
   {
     category: "Mission Brief",
     title: "Operation: Skyxion Shield",
-    desc: "A specialized drone protocol deployed in Skyxion Center for territory protection.",
+    desc: "A specialized drone protocol deployed in Skyxion Center for territory protection. Field image dated 9 March 2024.",
     link: "https://drive.google.com/file/d/1539_KS8-I6m2fBXlQlEkPBFhrN3Kv1Ky/view?usp=drive_link",
     linkText: "VIEW IMAGE",
-    tags: ["operation skyxion shield mission", "operation", "drones", "protection", "mission"]
+    tags: ["operation skyxion shield mission", "operation", "drones", "protection", "mission", "2024"]
   },
   {
     category: "Historical File",
@@ -51,15 +51,15 @@ const ASSETS = [
   {
     category: "Incident Report",
     title: "The First Unknown Attacks in The LoL City",
-    desc: "The small explosion was reported by The LoL people in The LoL City. Initial ISC response documentation.",
+    desc: "A small explosion reported by the people of The LoL City on 11 May 2023, the day the Presidential Palace site was destroyed. Initial response documentation.",
     link: "https://drive.google.com/file/d/1HDTUudIP_rZ8IZDJWHLNCkTVulhci86r/view?usp=drive_link",
     linkText: "VIEW IMAGE",
-    tags: ["the lol city attacks", "explosion", "attack", "incident", "city", "the lol"]
+    tags: ["the lol city attacks", "explosion", "attack", "incident", "city", "the lol", "presidential palace", "2023"]
   },
   {
     category: "Incident Report",
     title: "The LoL Sign Was Bombed",
-    desc: "The LoL City sign was bombed during the conflict of May 2023, as reported by a former The LoL President.",
+    desc: "The LoL City sign was bombed on 12 May 2023, during the conflict of UltraX2020's presidency, as reported by a former The LoL President.",
     link: "https://drive.google.com/file/d/1sUK1VVkDXsiBoxacP5eztT_n5SDPRWWr/view?usp=drive_link",
     linkText: "VIEW IMAGE",
     tags: ["the lol city attacks", "bombing", "attack", "president", "conflict", "the lol", "sign", "2023"]

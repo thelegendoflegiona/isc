@@ -65,6 +65,16 @@ body::after {
 @media print { body.no-print { display: none !important; } }
 
 /* ── SHARED: NAV ── */
+/* EN | BM language switch (pages that have a Bahasa Malaysia edition) */
+.lang-switch {
+  display: inline-flex; align-items: stretch; flex-shrink: 0;
+  border: 1px solid var(--line); font-size: 10px; letter-spacing: 0.15em;
+}
+.lang-switch > * { display: flex; align-items: center; padding: 4px 9px; min-height: 24px; }
+.lang-switch .ls-current { background: var(--gold); color: #080807; }
+.lang-switch a { color: var(--text-muted); text-decoration: none; transition: color 0.15s; }
+.lang-switch a:hover, .lang-switch a:focus-visible { color: var(--gold); }
+.nav-end { display: flex; align-items: center; gap: 14px; }
 .site-nav {
   position: sticky;
   top: 0;

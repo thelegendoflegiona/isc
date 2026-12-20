@@ -1,11 +1,11 @@
 const ASSETS = [
   {
     category: "Legal Documentation",
-    title: "Declaration of Establishment",
-    desc: "The foundational document of the Legiona community. The original mandate that outlined the sovereignty and unity of the Legiona sectors.",
+    title: "Declaration of Establishment: TLIO (ISC-2023-0001)",
+    desc: "The founding declaration of The LoL Intelligence Organization (TLIO), issued 8 November 2023. The original mandate of the agency that became the ISC.",
     link: "https://drive.google.com/file/d/13Vh0GT8TQECPdc80TUfAY7e5NtC7BYVP/view?usp=drive_link",
     linkText: "VIEW PDF",
-    tags: ["declaration establishment tlio", "legal", "sovereignty", "legiona"]
+    tags: ["declaration establishment tlio", "legal", "sovereignty", "legiona", "isc-2023-0001", "2023"]
   },
   {
     category: "Historical File",
@@ -34,7 +34,7 @@ const ASSETS = [
   {
     category: "Agency Update",
     title: "TLIO Reclassification",
-    desc: "Documentation regarding the rebranding of The Legend of Legiona Intelligence Organization to ISC.",
+    desc: "Documentation regarding the rebranding of The LoL Intelligence Organization (TLIO) to the Internal Security Control (ISC) on 2 March 2026.",
     link: "/isc/national/#evolution",
     linkText: "VIEW UPDATE",
     tags: ["tlio integration rebranding", "tlio", "isc", "reclassification", "rebrand"]
@@ -67,8 +67,8 @@ const ASSETS = [
     category: "Operation",
     title: "Field Reconnaissance: Unit-█████",
     desc: "Classified visual record of a clandestine operation within the Skyxion sector. Details remain restricted to Level 5 clearance.",
-    link: "/thelol/gov/isc/assets/publics/SAFETY-OPS/2023-05-11 (1).png",
-    linkText: "VIEW IMAGE",
+    link: null,
+    linkText: "FILE RESTRICTED",
     tags: ["operation", "redacted", "skyxion", "classified"]
   },
   {
@@ -113,17 +113,64 @@ const ASSETS = [
   }
 ];
 
-document.getElementById('total-count').textContent = ASSETS.length;
-document.getElementById('count-num').textContent   = ASSETS.length;
-document.getElementById('cat-count').textContent   = new Set(ASSETS.map(a => a.category)).size;
+// ── National register ─────────────────────────────────────────
+// Every official government document, read from the shared
+// register (root repo _data/documents.yml → /data/documents.json),
+// so the ISC search and the gov Legal Archive never drift apart.
+const REGISTER_URL = '/data/documents.json';
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function formatDate(d) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || ''));
+  return m ? (+m[3]) + ' ' + MONTHS[+m[2] - 1] + ' ' + m[1] : String(d || '');
+}
+
+function registerToAsset(doc) {
+  const link = doc.doc
+    ? 'https://docs.google.com/document/d/' + doc.doc + '/view'
+    : (doc.original ? 'https://drive.google.com/file/d/' + doc.original + '/view' : null);
+  const parts = [doc.type, doc.issuer ? 'issued by ' + doc.issuer : '', formatDate(doc.date), doc.status].filter(Boolean);
+  return {
+    category: 'Legal Documentation',
+    title: doc.title + ' (' + doc.ref + ')',
+    desc: parts.join(' · ') + '.' + (doc.former_ref ? ' Formerly ' + doc.former_ref + '.' : ''),
+    link: link,
+    linkText: doc.doc ? 'READ DOCUMENT' : 'VIEW FILE',
+    tags: [doc.ref, doc.former_ref || '', doc.type || '', doc.issuer || '', String(doc.date || ''), 'legal', 'law', 'government', 'register']
+  };
+}
+
+// The TLIO declaration is already in ASSETS with its intelligence
+// context, so the register copy of ISC-2023-0001 is skipped.
+function mergeRegister(docs) {
+  const have = new Set(ASSETS.map(a => a.title));
+  docs.filter(d => d && d.ref && d.ref !== 'ISC-2023-0001')
+      .map(registerToAsset)
+      .forEach(a => { if (!have.has(a.title)) ASSETS.push(a); });
+}
+
+// ── Rendering ─────────────────────────────────────────────────
+const searchInput = document.getElementById('archive-search');
+
+function esc(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function updateCounts() {
+  document.getElementById('total-count').textContent = ASSETS.length;
+  document.getElementById('cat-count').textContent   = new Set(ASSETS.map(a => a.category)).size;
+}
 
 function setQuery(q) {
-  document.getElementById('archive-search').value = q;
+  searchInput.value = q;
   filterResults();
+  searchInput.focus();
 }
 
 function filterResults() {
-  const q    = document.getElementById('archive-search').value.toLowerCase().trim();
+  const q    = searchInput.value.toLowerCase().trim();
   const list = document.getElementById('results-list');
   const none = document.getElementById('no-results');
   const def  = document.getElementById('default-state');
@@ -143,19 +190,20 @@ function filterResults() {
     a.title.toLowerCase().includes(q) ||
     a.desc.toLowerCase().includes(q) ||
     a.category.toLowerCase().includes(q) ||
-    a.tags.some(t => t.toLowerCase().includes(q))
+    a.tags.some(t => String(t).toLowerCase().includes(q))
   );
 
+  const label = esc(q.toUpperCase());
   if (!filtered.length) {
     list.style.display = 'none';
     none.style.display = 'flex';
-    cnt.innerHTML = 'SHOWING <strong>0</strong> RESULTS FOR "' + q.toUpperCase() + '"';
+    cnt.innerHTML = 'SHOWING <strong>0</strong> RESULTS FOR "' + label + '"';
     return;
   }
 
   none.style.display = 'none';
   list.style.display = 'block';
-  cnt.innerHTML = 'SHOWING <strong>' + filtered.length + '</strong> RESULT' + (filtered.length !== 1 ? 'S' : '') + ' FOR "' + q.toUpperCase() + '"';
+  cnt.innerHTML = 'SHOWING <strong>' + filtered.length + '</strong> RESULT' + (filtered.length !== 1 ? 'S' : '') + ' FOR "' + label + '"';
 
   const groups = {};
   filtered.forEach(a => {
@@ -168,21 +216,22 @@ function filterResults() {
   Object.entries(groups).forEach(([cat, items]) => {
     const group = document.createElement('div');
     group.className = 'cat-group';
-    group.innerHTML = '<p class="cat-label">' + cat + '</p>';
+    group.innerHTML = '<p class="cat-label">' + esc(cat) + '</p>';
 
     items.forEach(item => {
       const card = document.createElement('div');
       card.className = 'result-card card-animate';
       card.style.animationDelay = (delay * 0.055) + 's';
+      const external = item.link && /^https?:/.test(item.link);
+      const action = item.link
+        ? '<a href="' + esc(item.link) + '" class="result-link"' + (external ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(item.linkText) + ' →</a>'
+        : '<span class="result-link result-link-off" aria-disabled="true">' + esc(item.linkText) + '</span>';
       card.innerHTML =
         '<div class="card-body">' +
-          '<span class="card-tag">' + item.category + '</span>' +
-          '<h3>' + item.title + '</h3>' +
-          '<p>' + item.desc + '</p>' +
-        '</div>' +
-        '<a href="' + item.link + '" class="result-link"' + (item.link.startsWith('http') ? ' target="_blank"' : '') + '>' +
-          item.linkText + ' →' +
-        '</a>';
+          '<span class="card-tag">' + esc(item.category) + '</span>' +
+          '<h3>' + esc(item.title) + '</h3>' +
+          '<p>' + esc(item.desc) + '</p>' +
+        '</div>' + action;
       group.appendChild(card);
       delay++;
     });
@@ -190,3 +239,32 @@ function filterResults() {
     list.appendChild(group);
   });
 }
+
+// ── Wiring ────────────────────────────────────────────────────
+searchInput.addEventListener('input', filterResults);
+searchInput.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { searchInput.value = ''; filterResults(); }
+});
+
+document.querySelectorAll('.hint-tag[data-query]').forEach(tag => {
+  tag.addEventListener('click', () => setQuery(tag.dataset.query));
+  tag.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setQuery(tag.dataset.query); }
+  });
+});
+
+// ?q= opens the page with a search already run (shareable links).
+const initialQuery = new URLSearchParams(location.search).get('q');
+if (initialQuery) searchInput.value = initialQuery;
+
+updateCounts();
+filterResults();
+
+fetch(REGISTER_URL)
+  .then(r => (r.ok ? r.json() : []))
+  .then(docs => {
+    if (Array.isArray(docs)) mergeRegister(docs);
+    updateCounts();
+    filterResults();
+  })
+  .catch(() => { /* register offline: the built-in list still works */ });

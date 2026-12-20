@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Public Archive Search | ISC</title>
-  <meta name="description" content="Search the public archive of The Legend of Legiona, maintained by the Internal Security Control.">
+  <meta name="description" content="Search the declassified ISC archive and every national law of The Legend of Legiona: operations, incidents, history files and official documents.">
+  <link rel="canonical" href="https://thelegendoflegiona.github.io/isc/search/">
   <meta property="og:title" content="Public Archive Search — ISC">
   <meta property="og:description" content="Search the public archive of The Legend of Legiona.">
   <meta property="og:url" content="https://thelegendoflegiona.github.io/isc/search/">
@@ -18,98 +19,108 @@
   <meta name="twitter:description" content="Search the public archive of The Legend of Legiona.">
   <meta name="twitter:image" content="https://thelegendoflegiona.github.io/isc/assets/images/ISC_LOGO.png">
   <link rel="icon" type="image/png" href="/isc/assets/images/ISC_LOGO.png">
+  <meta name="theme-color" content="#c8962a">
+  <script>document.documentElement.classList.add('js');</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;500;600&family=Fira+Code:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600&family=Teko:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/brand/v1/lol.css">
-  <link rel="stylesheet" href="/isc/search/assets/css/style.css">
+  <link rel="stylesheet" href="/isc/assets/css/style.css">
+  <script type="module" src="/gov/assets/js/stats.js"></script>
 </head>
 <body data-lol-register="agency">
   <script src="/brand/v1/network-bar.js"></script>
+  <a class="skip-link" href="#archive-search">Skip to search</a>
 
-  <header>
-    <a href="/isc/" class="logo-area">
-      <img src="/isc/assets/images/ISC_LOGO.png" alt="ISC logo" height="26">
-      <div class="logo-labels">
-        <span class="top">ISC</span>
-        <span class="btm">PUBLIC ARCHIVE</span>
+  <nav class="site-nav" aria-label="ISC">
+    <a href="/isc/" class="brand">
+      <img src="/isc/assets/images/ISC_LOGO.png" alt="" width="28" height="28">
+      <div>
+        <span class="brand-label">ISC</span>
+        <span class="brand-sub">Public Archive</span>
       </div>
     </a>
-    <a href="/isc/national/" class="back-btn">← BACK TO INFO</a>
-  </header>
+    <a href="/isc/national/" class="nav-btn">← NATIONAL ARCHIVE</a>
+  </nav>
 
-  <!-- SEARCH HERO -->
-  <div class="search-hero">
-    <div class="search-eyebrow">DECLASSIFIED // PUBLIC ACCESS</div>
-    <h1>Global Asset<br>Discovery.</h1>
-    <p class="search-sub">Search missions, national legal documents, and historical intelligence files.</p>
+  <main id="main">
+    <header class="search-hero">
+      <div class="page-inner">
+        <div class="eyebrow">DECLASSIFIED &nbsp;//&nbsp; PUBLIC ACCESS</div>
+        <h1 class="search-h1">Global Asset<br><em>Discovery.</em></h1>
+        <p class="search-sub">Operations, incidents, intelligence history and every official document in the national register.</p>
 
-    <div class="search-bar" role="search">
-      <span class="search-icon" aria-hidden="true">⌕</span>
-      <label for="archive-search" class="visually-hidden">Search archive</label>
-      <input
-        type="text"
-        id="archive-search"
-        placeholder="SEARCH MISSIONS, FILES, HISTORY..."
-        autocomplete="off"
-        spellcheck="false"
-      >
-    </div>
+        <form class="search-bar" role="search" action="/isc/search/" method="get">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <label for="archive-search" class="visually-hidden">Search the archive</label>
+          <input
+            type="search"
+            id="archive-search"
+            name="q"
+            placeholder="SEARCH MISSIONS, FILES, LAWS..."
+            autocomplete="off"
+            spellcheck="false"
+            enterkeyhint="search"
+          >
+          <button type="button" class="search-clear" id="search-clear" hidden>CLEAR</button>
+        </form>
 
-    <div class="search-hint">
-      <span class="hint-tag" role="button" tabindex="0" data-query="TLIO">TLIO</span>
-      <span class="hint-tag" role="button" tabindex="0" data-query="Attack">ATTACK</span>
-      <span class="hint-tag" role="button" tabindex="0" data-query="Operation">OPERATION</span>
-      <span class="hint-tag" role="button" tabindex="0" data-query="Legal">LEGAL</span>
-      <span class="hint-tag" role="button" tabindex="0" data-query="History">HISTORY</span>
-      <span class="hint-tag" role="button" tabindex="0" data-query="THELOLGOV">ACTS &amp; ORDINANCES</span>
-    </div>
-  </div>
+        <div class="search-hint" aria-label="Suggested searches">
+          <span class="hint-lbl">TRY:</span>
+          <button type="button" class="hint-tag" data-query="TLIO">TLIO</button>
+          <button type="button" class="hint-tag" data-query="TLCC">TLCC</button>
+          <button type="button" class="hint-tag" data-query="Operation">OPERATION</button>
+          <button type="button" class="hint-tag" data-query="THELOLGOV">ACTS &amp; ORDINANCES</button>
+          <button type="button" class="hint-tag" data-query="Neverland">NEVERLAND</button>
+          <button type="button" class="hint-tag" data-query="2023">2023</button>
+        </div>
+      </div>
+    </header>
 
-  <!-- STATS STRIP -->
-  <div class="stats-strip">
-    <div class="stats-item">
-      <span class="stats-val" id="total-count">—</span>
-      <span class="stats-lbl">Total Assets</span>
-    </div>
-    <div class="stats-item">
-      <span class="stats-val" id="cat-count">—</span>
-      <span class="stats-lbl">Categories</span>
-    </div>
-    <div class="stats-item">
-      <span class="stats-val">2026</span>
-      <span class="stats-lbl">Archive Year</span>
-    </div>
-  </div>
+    <!-- STATS STRIP -->
+    <dl class="stats-strip">
+      <div class="stats-item">
+        <dt class="stats-lbl">Total Assets</dt>
+        <dd class="stats-val" id="total-count">—</dd>
+      </div>
+      <div class="stats-item">
+        <dt class="stats-lbl">Categories</dt>
+        <dd class="stats-val" id="cat-count">—</dd>
+      </div>
+      <div class="stats-item">
+        <dt class="stats-lbl">National Laws</dt>
+        <dd class="stats-val" id="law-count">—</dd>
+      </div>
+    </dl>
 
-  <!-- RESULTS SECTION -->
-  <div class="results-wrap">
-    <div class="results-header">
-      <p class="results-count" id="results-count" aria-live="polite">
-        ENTER A QUERY TO SEARCH THE DECLASSIFIED ARCHIVE
-      </p>
-    </div>
+    <!-- RESULTS SECTION -->
+    <section class="results-wrap" aria-label="Results">
+      <div class="page-inner">
+        <div class="results-header">
+          <p class="results-count" id="results-count" aria-live="polite">LOADING THE ARCHIVE…</p>
+          <div class="cat-filter" id="cat-filter" role="group" aria-label="Filter by category"></div>
+        </div>
 
-    <div id="default-state" class="state-box">
-      <div class="state-icon"><span class="state-icon-inner">🗂</span></div>
-      <p>TYPE TO BEGIN SEARCHING THE ARCHIVE</p>
-    </div>
+        <div id="results-list"></div>
 
-    <div id="results-list" style="display:none;"></div>
+        <div id="no-results" class="state-box" hidden>
+          <div class="state-icon" aria-hidden="true"><span class="state-icon-inner">—</span></div>
+          <p>NO DECLASSIFIED ASSETS MATCH YOUR QUERY</p>
+          <button type="button" class="hint-tag" id="reset-search">SHOW EVERYTHING</button>
+        </div>
 
-    <div id="no-results" class="state-box" style="display:none;">
-      <div class="state-icon"><span class="state-icon-inner">—</span></div>
-      <p>NO DECLASSIFIED ASSETS MATCH YOUR QUERY</p>
-    </div>
-  </div>
+        <noscript><p class="state-box">The archive search needs JavaScript. The documents are also listed in the <a href="/gov/systems/archives/">Legal Archive</a>.</p></noscript>
+      </div>
+    </section>
+  </main>
 
   <footer>
-    <p>© 2026 Internal Security Control &nbsp;//&nbsp; Public Search Interface</p>
-    <div class="class-badge">UNCLASSIFIED</div>
+    <p>© <span data-year>2026</span> Internal Security Control &nbsp;//&nbsp; Public Search Interface</p>
+    <div class="footer-badge">UNCLASSIFIED</div>
   </footer>
   <div data-lol-footer></div>
 
+  <script src="/isc/assets/js/isc.js"></script>
   <script src="/isc/assets/js/search.js"></script>
-  <script type="module" src="/gov/assets/js/stats.js"></script>
 </body>
 </html>

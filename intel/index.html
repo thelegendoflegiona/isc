@@ -5,242 +5,91 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ISC Internal Portal</title>
   <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#c8962a">
   <link rel="icon" type="image/png" href="/isc/assets/images/ISC_LOGO.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600&family=Teko:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/brand/v1/lol.css">
   <link rel="stylesheet" href="/isc/assets/css/style.css">
-  <style>
-    /* ── Registry panel extras ── */
-    .reg-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+  <script>document.documentElement.classList.add('js');</script>
+  <script type="module" src="/gov/assets/js/stats.js"></script>
+  <!-- ═══ FIREBASE + ACCESS CONTROL ═══
+       Local email/password login removed — authentication and role
+       checking now go through the shared auth-guard.js (single login at
+       /gov/login/, same-origin session shared with the rest of the site).
 
-    .reg-input {
-      background: var(--bg);
-      border: 1px solid var(--line-faint);
-      color: var(--text);
-      font-family: 'Fira Code', monospace;
-      font-size: 10px;
-      letter-spacing: 0.08em;
-      padding: 5px 12px;
-      outline: none;
-      transition: border-color 0.15s;
-      text-transform: uppercase;
-    }
-    .reg-input::placeholder { color: var(--text-dim); letter-spacing: 0.12em; }
-    .reg-input:focus { border-color: var(--line); }
-    .reg-input#reg-search { width: 220px; }
+       IMPORTANT: auth-guard.js takes NO Firebase imports of its own — we
+       pass it our own auth/db instances plus onAuthStateChanged/doc/getDoc
+       from this exact SDK version. This avoids a real bug we hit: if
+       auth-guard.js imported its own copy of the SDK at a different version
+       URL, its getAuth() would look for a "default app" in a completely
+       separate module registry than the one this page's initializeApp()
+       populated, and throw "No Firebase App '[DEFAULT]' has been created"
+       even though the app WAS initialized — just under a different SDK
+       module instance. -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+    import {
+      getFirestore,
+      collection, getDocs, doc, getDoc
+    } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
+    import {
+      getAuth,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js";
+    // Same origin as /gov/, so a fix to the guard is live the moment gov deploys
+    // (the old jsDelivr @main copy could lag by hours and was a third-party
+    // host running our access-control code).
+    import { requireRole } from "/gov/assets/js/auth-guard.js";
 
-    .reg-select {
-      background: var(--bg);
-      border: 1px solid var(--line-faint);
-      color: var(--text-muted);
-      font-family: 'Fira Code', monospace;
-      font-size: 9px;
-      letter-spacing: 0.12em;
-      padding: 5px 10px;
-      outline: none;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: border-color 0.15s;
-      appearance: none;
-    }
-    .reg-select:focus { border-color: var(--line); }
+    const app = initializeApp({
+      apiKey:            "AIzaSyAgrLJDO8F6yyVLFubiZdRGiEl5ICRSAdQ",
+      authDomain:        "the-legend-of-legiona-the-lol.firebaseapp.com",
+      projectId:         "the-legend-of-legiona-the-lol",
+      storageBucket:     "the-legend-of-legiona-the-lol.firebasestorage.app",
+      messagingSenderId: "29247096448",
+      appId:             "1:29247096448:web:370f536ad630c088b94865",
+    });
 
-    .reg-refresh {
-      font-size: 10px;
-      letter-spacing: 0.14em;
-      color: var(--text-dim);
-      background: none;
-      border: 1px solid var(--line-faint);
-      padding: 5px 12px;
-      cursor: pointer;
-      font-family: 'Fira Code', monospace;
-      text-transform: uppercase;
-      transition: color 0.15s, border-color 0.15s;
-    }
-    .reg-refresh:hover { color: var(--gold); border-color: var(--line); }
+    const auth = getAuth(app);
+    const db   = getFirestore(app);
 
-    .reg-col-hdr {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--line-faint);
-      font-size: 9px;
-      letter-spacing: 0.22em;
-      color: var(--text-dim);
-      text-transform: uppercase;
-    }
+    /* Expose to window so intel.js (regular script) can use them */
+    window._auth    = auth;
+    window._db      = db;
+    window._fire    = { collection, getDocs };
+    window._signOut = () => signOut(auth).then(() => {
+      window.location.href = "/gov/login/?redirect=" + encodeURIComponent(window.location.pathname);
+    });
 
-    .reg-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--line-faint);
-      transition: background 0.12s;
-    }
-    .reg-row:last-child { border-bottom: none; }
-    .reg-row:hover { background: var(--bg3); margin: 0 -24px; padding: 10px 24px; }
+    requireRole(["super-admin", "isc-officer"], {
+      auth, db, onAuthStateChanged, doc, getDoc,
+      loginPath: "/gov/login/",
+      // deniedPath: "/gov/systems/dashboard/", // uncomment to bounce wrong-role gov admins there instead of the inline denial screen
+      onAuthorized: (admin) => {
+        const overlay = document.getElementById('login-overlay');
+        const main    = document.getElementById('main-content');
 
-    .reg-id       { font-size: 11px; color: var(--gold); letter-spacing: 0.06em; width: 178px; flex-shrink: 0; }
-    .reg-name     { flex: 1; font-size: 12px; color: var(--text); letter-spacing: 0.04em; min-width: 0; }
-    .reg-clr      { font-size: 9px; letter-spacing: 0.2em; color: var(--text-dim); width: 40px; flex-shrink: 0; text-align: center; }
-    .reg-territory{ flex: 1; font-size: 11px; color: var(--text-muted); min-width: 0; }
-    .reg-tier     { font-size: 9px; letter-spacing: 0.12em; color: var(--text-dim); width: 72px; flex-shrink: 0; text-align: center; text-transform: uppercase; }
-    .reg-date     { font-size: 10px; color: var(--text-dim); flex-shrink: 0; width: 96px; text-align: right; }
-
-    .reg-state {
-      padding: 24px 0;
-      font-size: 10px;
-      letter-spacing: 0.16em;
-      color: var(--text-dim);
-      text-align: center;
-      text-transform: uppercase;
-    }
-
-    /* Same widths for col header */
-    .rh-id       { width: 178px; flex-shrink: 0; }
-    .rh-name     { flex: 1; }
-    .rh-clr      { width: 40px; flex-shrink: 0; text-align: center; }
-    .rh-status   { width: 78px; flex-shrink: 0; } /* matches .st-tag width */
-    .rh-territory{ flex: 1; }
-    .rh-tier     { width: 72px; flex-shrink: 0; text-align: center; }
-    .rh-date     { width: 96px; flex-shrink: 0; text-align: right; }
-
-    /* Fullwidth panel below the grid */
-    .reg-panel {
-      border: 1px solid var(--line-faint);
-      padding: 24px;
-      background: var(--bg2);
-      margin-top: 2px;
-    }
-
-    .reg-panel-hdr {
-      font-size: 10px;
-      letter-spacing: 0.2em;
-      color: var(--text-muted);
-      margin-bottom: 16px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--line-faint);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      text-transform: uppercase;
-    }
-
-    .reg-panel-tag { color: var(--text-dim); font-size: 9px; letter-spacing: 0.15em; }
-
-    /* ── Redirect overlay (replaces old login form) ── */
-    #login-overlay {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--bg, #0a0a0a);
-      z-index: 100;
-      transition: opacity 0.4s ease;
-    }
-    #login-overlay .redirect-inner {
-      text-align: center;
-      font-family: 'Fira Code', monospace;
-    }
-    #login-overlay .redirect-msg {
-      font-size: 11px;
-      letter-spacing: 0.2em;
-      color: var(--text-dim, #888);
-      text-transform: uppercase;
-    }
-    #login-overlay .redirect-note {
-      margin-top: 10px;
-      font-size: 9px;
-      letter-spacing: 0.14em;
-      color: var(--text-dim, #555);
-    }
-  </style>
+        overlay.style.opacity = '0';
+        setTimeout(() => {
+          overlay.style.display = 'none';
+          main.style.display = 'flex';
+          overlay.setAttribute('aria-hidden', 'true');
+          const se = document.getElementById('session-email');
+          if (se) se.textContent = admin.email || auth.currentUser?.email || '';
+          if (typeof window.onAdminReady === 'function') {
+            window.onAdminReady();
+          }
+        }, 400);
+      },
+    });
+  </script>
 </head>
 
-<script type="module" src="/gov/assets/js/stats.js"></script>
 
-<!-- ═══ FIREBASE + ACCESS CONTROL ═══
-     Local email/password login removed — authentication and role
-     checking now go through the shared auth-guard.js (single login at
-     /gov/login/, same-origin session shared with the rest of the site).
-
-     IMPORTANT: auth-guard.js takes NO Firebase imports of its own — we
-     pass it our own auth/db instances plus onAuthStateChanged/doc/getDoc
-     from this exact SDK version. This avoids a real bug we hit: if
-     auth-guard.js imported its own copy of the SDK at a different version
-     URL, its getAuth() would look for a "default app" in a completely
-     separate module registry than the one this page's initializeApp()
-     populated, and throw "No Firebase App '[DEFAULT]' has been created"
-     even though the app WAS initialized — just under a different SDK
-     module instance. -->
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
-  import {
-    getFirestore,
-    collection, getDocs, doc, getDoc
-  } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
-  import {
-    getAuth,
-    signOut,
-    onAuthStateChanged
-  } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js";
-  import { requireRole } from "https://cdn.jsdelivr.net/gh/thelegendoflegiona/gov@main/assets/js/auth-guard.js";
-
-  const app = initializeApp({
-    apiKey:            "AIzaSyAgrLJDO8F6yyVLFubiZdRGiEl5ICRSAdQ",
-    authDomain:        "the-legend-of-legiona-the-lol.firebaseapp.com",
-    projectId:         "the-legend-of-legiona-the-lol",
-    storageBucket:     "the-legend-of-legiona-the-lol.firebasestorage.app",
-    messagingSenderId: "29247096448",
-    appId:             "1:29247096448:web:370f536ad630c088b94865",
-  });
-
-  const auth = getAuth(app);
-  const db   = getFirestore(app);
-
-  /* Expose to window so intel.js (regular script) can use them */
-  window._auth    = auth;
-  window._db      = db;
-  window._fire    = { collection, getDocs };
-  window._signOut = () => signOut(auth).then(() => {
-    window.location.href = "/gov/login/?redirect=" + encodeURIComponent(window.location.pathname);
-  });
-
-  requireRole(["super-admin", "isc-officer"], {
-    auth, db, onAuthStateChanged, doc, getDoc,
-    loginPath: "/gov/login/",
-    // deniedPath: "/gov/systems/dashboard/", // uncomment to bounce wrong-role gov admins there instead of the inline denial screen
-    onAuthorized: (admin) => {
-      const overlay = document.getElementById('login-overlay');
-      const main    = document.getElementById('main-content');
-
-      overlay.style.opacity = '0';
-      setTimeout(() => {
-        overlay.style.display = 'none';
-        main.style.display = 'flex';
-        const se = document.getElementById('session-email');
-        if (se) se.textContent = admin.email || auth.currentUser?.email || '';
-        if (typeof window.onAdminReady === 'function') {
-          window.onAdminReady();
-        }
-      }, 400);
-    },
-  });
-</script>
-
-<body oncontextmenu="return false;" data-lol-register="agency">
+<body class="no-print" oncontextmenu="return false;" data-lol-register="agency">
   <script src="/brand/v1/network-bar.js"></script>
 
   <!-- ═══════════════════════════════════
@@ -248,7 +97,7 @@
        unauthenticated visitors never see main-content — they're sent to
        /gov/login/ before this ever fades out)
   ═══════════════════════════════════ -->
-  <div id="login-overlay">
+  <div id="login-overlay" role="status" aria-live="polite">
     <div class="redirect-inner">
       <div class="redirect-msg">// VERIFYING CLEARANCE</div>
       <div class="redirect-note">REDIRECTING TO SECURE LOGIN IF REQUIRED</div>
@@ -258,11 +107,11 @@
   <!-- ═══════════════════════════════════
        MAIN CONTENT (revealed after auth)
   ═══════════════════════════════════ -->
-  <div id="main-content" style="display:none;">
+  <div id="main-content">
 
     <nav class="site-nav">
       <a href="/isc/" class="brand">
-        <img src="/isc/assets/images/ISC_LOGO.png" alt="ISC">
+        <img src="/isc/assets/images/ISC_LOGO.png" alt="" width="28" height="28">
         <div>
           <span class="brand-label">ISC</span>
           <span class="brand-sub">Internal Portal</span>
@@ -275,7 +124,7 @@
         <a href="#threats">THREATS</a>
         <a href="#registry">REGISTRY</a>
       </div>
-      <a href="#" class="nav-btn danger" onclick="window._signOut(); return false;">EXIT →</a>
+      <button type="button" class="nav-btn danger" id="sign-out">SIGN OUT →</button>
     </nav>
 
     <div class="dash-wrap">
@@ -300,9 +149,10 @@
         <div class="panel reveal" id="status">
           <div class="panel-hdr">
             <span>SYSTEM_CORE</span>
-            <span class="panel-tag">SXR_ERA_2026</span>
+            <span class="panel-tag">KAWAIISHO_ERA_2026</span>
           </div>
-          <div class="st-row"><span>SKYXION_ALTAËR</span><span class="st-tag off">OFFLINE</span></div>
+          <div class="st-row"><span>KAWAIISHO_REALM</span><span class="st-tag on">ACTIVE</span></div>
+          <div class="st-row"><span>SKYXION_ALTAËR (FORMER)</span><span class="st-tag off">OFFLINE</span></div>
           <div class="st-row"><span>ISC_ENCRYPTION</span><span class="st-tag on">ACTIVE</span></div>
           <div class="st-row"><span>ARCHIVE_SYNC</span><span class="st-tag on">SYNCED</span></div>
           <div class="st-row"><span>BORDER_MONITORING</span><span class="st-tag on">RUNNING</span></div>
@@ -354,7 +204,7 @@
         <div class="panel reveal" id="threats">
           <div class="panel-hdr">
             <span>THREAT_MONITOR</span>
-            <span class="panel-tag">SXR ERA</span>
+            <span class="panel-tag">KAWAIISHO ERA</span>
           </div>
           <div class="threat-row">
             <span class="t-level low">LOW</span>
@@ -367,9 +217,9 @@
             <span class="t-sector">CENTRAL</span>
           </div>
           <div class="threat-row">
-            <span class="t-level high">HIGH</span>
-            <span class="t-name">SKYXION_ALTAËR Offline</span>
-            <span class="t-sector">SYSTEM</span>
+            <span class="t-level low">LOW</span>
+            <span class="t-name">Former realm Skyxion Altaër offline</span>
+            <span class="t-sector">ARCHIVE</span>
           </div>
         </div>
 
@@ -383,33 +233,40 @@
         <div class="reg-panel-hdr">
           <span>CITIZEN_REGISTRY &nbsp;//&nbsp; READ ACCESS</span>
           <div class="reg-controls">
+            <label for="reg-search" class="visually-hidden">Search by ID or callsign</label>
             <input
-              type="text"
+              type="search"
               class="reg-input"
               id="reg-search"
               placeholder="SEARCH ID OR CALLSIGN..."
-              oninput="filterRegistry()"
+              autocomplete="off"
+              spellcheck="false"
             >
-            <select class="reg-select" id="reg-status" onchange="filterRegistry()">
+            <label for="reg-status" class="visually-hidden">Status</label>
+            <select class="reg-select" id="reg-status">
               <option value="">ALL STATUS</option>
               <option value="active">ACTIVE</option>
               <option value="suspended">SUSPENDED</option>
               <option value="revoked">REVOKED</option>
             </select>
-            <select class="reg-select" id="reg-tier" onchange="filterRegistry()">
+            <label for="reg-tier" class="visually-hidden">Tier</label>
+            <select class="reg-select" id="reg-tier">
               <option value="">ALL TIERS</option>
               <option value="citizen">CITIZEN</option>
               <option value="senior">SENIOR</option>
               <option value="elder">ELDER</option>
               <option value="founding">FOUNDING</option>
             </select>
-            <button class="reg-refresh" onclick="loadRegistry()">↻ REFRESH</button>
-            <span class="reg-panel-tag" id="reg-count">— RECORDS</span>
+            <button type="button" class="reg-refresh" id="reg-refresh">↻ REFRESH</button>
+            <button type="button" class="reg-refresh" id="reg-export" disabled>⇩ CSV</button>
+            <span class="reg-panel-tag" id="reg-count" aria-live="polite">— RECORDS</span>
           </div>
         </div>
 
+        <div class="reg-summary" id="reg-summary"></div>
+
         <!-- Column headers -->
-        <div class="reg-col-hdr">
+        <div class="reg-col-hdr" aria-hidden="true">
           <span class="rh-id">THE LOL ID</span>
           <span class="rh-name">CALLSIGN</span>
           <span class="rh-clr">CLR</span>
@@ -429,9 +286,9 @@
     </div><!-- /.dash-wrap -->
 
     <footer>
-      <p>© 2026 Internal Security Control &nbsp;//&nbsp; The Legend of Legiona</p>
-      <div style="display:flex;align-items:center;gap:16px;">
-        <span style="font-size:9px;letter-spacing:0.14em;color:var(--text-dim);text-transform:uppercase;" id="session-email"></span>
+      <p>© <span data-year>2026</span> Internal Security Control &nbsp;//&nbsp; The Legend of Legiona</p>
+      <div class="session-wrap">
+        <span class="session-email" id="session-email"></span>
         <div class="session-pill">SESSION: ACTIVE</div>
       </div>
     </footer>
@@ -440,6 +297,7 @@
   </div><!-- /#main-content -->
 
   <script src="/gov/assets/js/avatar.js"></script>
+  <script src="/isc/assets/js/isc.js"></script>
   <script src="/isc/assets/js/intel.js"></script>
 
 </body>

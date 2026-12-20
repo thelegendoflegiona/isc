@@ -9,7 +9,7 @@ The Legend of Legiona. Served by GitHub Pages at
 | Home | `/isc/` | Front door and links to the three portals |
 | National Access | `/isc/national/` | Founding declaration (ISC-2023-0001), mandate, lineage PPTL → TLIO → ISC, timeline, ISC documents |
 | Archive Search | `/isc/search/` | Declassified ISC files plus every document in the national register |
-| Internal Portal | `/isc/intel/` | Officers only: system status and the citizen registry |
+| Internal Portal | `/isc/intel/` | Officers only: live System / Personnel / Logs / Threats panels (editable), ISC records, citizen registry |
 | 404 | any missing `/isc/...` path | "Record not found" page with an archive search box |
 
 ## How it fits with the other sites
@@ -43,7 +43,9 @@ assets/css/style.css  All ISC styles
 assets/js/isc.js      Shared: MYT clock, footer year, scroll reveal
 assets/js/national.js National Access: ISC documents from the register
 assets/js/search.js   Archive Search: ISC files (ASSETS list) + register
-assets/js/intel.js    Internal Portal: registry, filters, CSV export, sign-out
+assets/js/intel.js    Internal Portal: registry, filters, CSV export, sign-out, ISC records, denied/timeout screens
+assets/js/intel-board.js  Internal Portal: live editable panels (Firestore `isc_board`)
+FIRESTORE_RULES.md    Rules to paste in the Firebase Console (isc_board, roles, registry)
 ```
 
 ## Editing content

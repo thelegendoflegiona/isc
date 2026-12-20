@@ -32,7 +32,8 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
     import {
       getFirestore,
-      collection, getDocs, doc, getDoc
+      collection, getDocs, doc, getDoc,
+      addDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
     import {
       getAuth,
@@ -60,7 +61,7 @@
     /* Expose to window so intel.js (regular script) can use them */
     window._auth    = auth;
     window._db      = db;
-    window._fire    = { collection, getDocs };
+    window._fire    = { collection, getDocs, doc, addDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp };
     window._signOut = () => signOut(auth).then(() => {
       window.location.href = "/gov/login/?redirect=" + encodeURIComponent(window.location.pathname);
     });
@@ -157,21 +158,24 @@
         <div class="panel reveal" id="status">
           <div class="panel-hdr">
             <span>SYSTEM_CORE</span>
-            <span class="panel-tag">KAWAIISHO_ERA_2026</span>
+            <span class="panel-hdr-r"><span class="panel-tag" data-board-count="system">KAWAIISHO_ERA_2026</span><button type="button" class="board-btn" data-board-add="system" hidden>+ ADD</button></span>
           </div>
+          <div class="board-list" data-board="system">
           <div class="st-row"><span>KAWAIISHO_REALM</span><span class="st-tag on">ACTIVE</span></div>
           <div class="st-row"><span>SKYXION_ALTAËR (FORMER)</span><span class="st-tag off">OFFLINE</span></div>
           <div class="st-row"><span>ISC_ENCRYPTION</span><span class="st-tag on">ACTIVE</span></div>
           <div class="st-row"><span>ARCHIVE_SYNC</span><span class="st-tag on">SYNCED</span></div>
           <div class="st-row"><span>BORDER_MONITORING</span><span class="st-tag on">RUNNING</span></div>
+          </div>
         </div>
 
         <!-- PERSONNEL -->
         <div class="panel reveal" id="personnel">
           <div class="panel-hdr">
             <span>ACTIVE_OPERATIVES</span>
-            <span class="panel-tag">2 ACTIVE</span>
+            <span class="panel-hdr-r"><span class="panel-tag" data-board-count="personnel">2 ACTIVE</span><button type="button" class="board-btn" data-board-add="personnel" hidden>+ ADD</button></span>
           </div>
+          <div class="board-list" data-board="personnel">
           <div class="person-row">
             <div>
               <div class="person-name">Director of Intel</div>
@@ -186,14 +190,16 @@
             </div>
             <div class="clearance">L-1</div>
           </div>
+          </div>
         </div>
 
         <!-- LOGS -->
         <div class="panel reveal" id="logs">
           <div class="panel-hdr">
             <span>CLASSIFIED_LOGS</span>
-            <span class="panel-tag">2 ENTRIES</span>
+            <span class="panel-hdr-r"><span class="panel-tag" data-board-count="logs">2 ENTRIES</span><button type="button" class="board-btn" data-board-add="logs" hidden>+ ADD</button></span>
           </div>
+          <div class="board-list" data-board="logs">
           <div class="log-entry">
             <div class="log-id">LOG-001-GEN</div>
             <div class="log-title">The Genesis Protocol</div>
@@ -206,14 +212,16 @@
             <p class="log-body">Monitoring centralized power spikes for the Egalitarian Model. Post-UltraX2020 governance oversight.</p>
             <span class="log-tag">DIRECTIVE // ONGOING</span>
           </div>
+          </div>
         </div>
 
         <!-- THREATS -->
         <div class="panel reveal" id="threats">
           <div class="panel-hdr">
             <span>THREAT_MONITOR</span>
-            <span class="panel-tag">KAWAIISHO ERA</span>
+            <span class="panel-hdr-r"><span class="panel-tag" data-board-count="threats">KAWAIISHO ERA</span><button type="button" class="board-btn" data-board-add="threats" hidden>+ ADD</button></span>
           </div>
+          <div class="board-list" data-board="threats">
           <div class="threat-row">
             <span class="t-level low">LOW</span>
             <span class="t-name">Border Instability</span>
@@ -229,9 +237,24 @@
             <span class="t-name">Former realm Skyxion Altaër offline</span>
             <span class="t-sector">ARCHIVE</span>
           </div>
+          </div>
         </div>
 
       </div><!-- /.dash-grid -->
+      <div class="board-status" id="board-status" role="status" aria-live="polite"></div>
+
+      <!-- Editor for the four live panels (System / Personnel / Logs / Threats) -->
+      <dialog class="board-dialog" id="board-dialog" aria-labelledby="board-dialog-h">
+        <form method="dialog" id="board-form" novalidate>
+          <div class="board-dialog-h" id="board-dialog-h">EDIT ENTRY</div>
+          <div id="board-fields"></div>
+          <p class="board-err" id="board-err" hidden></p>
+          <div class="board-dialog-actions">
+            <button type="button" class="board-btn" id="board-cancel">CANCEL</button>
+            <button type="submit" class="nav-btn" id="board-save">SAVE</button>
+          </div>
+        </form>
+      </dialog>
 
       <!-- ═══════════════════════════════════
            ISC RECORDS — live from the national register
@@ -321,6 +344,7 @@
   <script src="/gov/assets/js/avatar.js"></script>
   <script src="/isc/assets/js/isc.js"></script>
   <script src="/isc/assets/js/intel.js"></script>
+  <script src="/isc/assets/js/intel-board.js"></script>
 
 </body>
 </html>

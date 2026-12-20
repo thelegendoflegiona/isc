@@ -1770,3 +1770,51 @@ body.screen-hidden #main-content { filter: blur(20px); }
 @media (max-width: 768px) {
   .nat-hero-meta p { text-align: left; }
 }
+
+/* ══════════════════════════════════════
+   LIVE PANELS (intel-board.js)
+══════════════════════════════════════ */
+.panel-hdr-r { display: flex; align-items: center; gap: 10px; }
+.board-btn {
+  font: 9px 'Fira Code', monospace;
+  letter-spacing: 0.14em;
+  color: var(--text-dim);
+  background: none;
+  border: 1px solid var(--line-faint);
+  padding: 3px 8px;
+  cursor: pointer;
+  text-transform: uppercase;
+}
+.board-btn:hover, .board-btn:focus-visible { color: var(--gold); border-color: var(--line); }
+.board-btn.danger:hover, .board-btn.danger:focus-visible { color: var(--red); border-color: var(--red-border); }
+.board-btn[hidden] { display: none; }
+.board-grow { flex: 1; min-width: 0; }
+.board-ctl { display: inline-flex; gap: 4px; margin-left: 10px; flex-shrink: 0; opacity: 0.55; transition: opacity 0.15s; }
+.st-row:hover .board-ctl, .person-row:hover .board-ctl, .threat-row:hover .board-ctl,
+.log-entry:hover .board-ctl, .board-ctl:focus-within { opacity: 1; }
+.board-log { position: relative; padding-right: 96px; }
+.board-log .board-ctl { position: absolute; top: 16px; right: 0; margin: 0; }
+.board-status { margin: 10px 0 12px; font-size: 10px; letter-spacing: 0.1em; color: var(--text-dim); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.board-status:empty { display: none; }
+
+.board-dialog {
+  width: min(520px, calc(100vw - 32px));
+  margin: auto;
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  background: var(--bg2);
+  color: var(--text);
+  border: 1px solid var(--line);
+  padding: 24px;
+  font-family: 'Fira Code', monospace;
+}
+.board-dialog::backdrop { background: rgba(0,0,0,0.7); }
+.board-dialog-h { font-size: 11px; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 18px; }
+.board-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; font-size: 10px; letter-spacing: 0.12em; color: var(--text-muted); text-transform: uppercase; }
+.board-field .reg-input, .board-field .reg-select { width: 100%; text-transform: none; letter-spacing: 0.04em; font-size: 12px; }
+.board-field textarea.reg-input { resize: vertical; min-height: 84px; line-height: 1.6; }
+.board-err { color: var(--red); font-size: 11px; line-height: 1.6; margin: 0 0 12px; }
+.board-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; }
+@media (max-width: 640px) {
+  .board-ctl { opacity: 1; }
+}

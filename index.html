@@ -4,9 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Internal Security Control | ISC</title>
-  <link rel="icon" type="image/png" href="/isc/assets/images/ISC_LOGO.png"/>
+  <meta name="description" content="The Internal Security Control (ISC) is the intelligence agency of The Legend of Legiona. Public history, records and archive search.">
+  <link rel="canonical" href="https://thelegendoflegiona.github.io/isc/">
+  <link rel="icon" type="image/png" href="/isc/assets/images/ISC_LOGO.png">
   <meta property="og:title" content="Internal Security Control — ISC">
-  <meta property="og:description" content="The first defense line for The Legend of Legiona.">
+  <meta property="og:description" content="The intelligence agency of The Legend of Legiona. Your Safety, Our Duty.">
   <meta property="og:url" content="https://thelegendoflegiona.github.io/isc/">
   <meta property="og:image" content="https://thelegendoflegiona.github.io/isc/assets/images/ISC_LOGO.png">
   <meta property="og:image:width" content="500">
@@ -15,86 +17,105 @@
   <meta property="og:site_name" content="The Legend of Legiona">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Internal Security Control — ISC">
-  <meta name="twitter:description" content="The first defense line for The Legend of Legiona.">
-  <meta name="twitter:image" content="https://thelegendoflegiona.github.io/isc/assets/images/ISC_LOGO.png">  <meta name="theme-color" content="#c8962a">
+  <meta name="twitter:description" content="The intelligence agency of The Legend of Legiona. Your Safety, Our Duty.">
+  <meta name="twitter:image" content="https://thelegendoflegiona.github.io/isc/assets/images/ISC_LOGO.png">
+  <meta name="theme-color" content="#c8962a">
+  <script>document.documentElement.classList.add('js');</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600&family=Teko:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/brand/v1/lol.css">
   <link rel="stylesheet" href="/isc/assets/css/style.css">
+  <script type="module" src="/gov/assets/js/stats.js"></script>
 </head>
-<script type="module" src="/gov/assets/js/stats.js"></script>
 <body data-lol-register="agency">
   <script src="/brand/v1/network-bar.js"></script>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-  <nav class="site-nav">
-    <a href="/isc/" class="brand">
-      <img src="/isc/assets/images/ISC_LOGO.png" alt="ISC Logo">
+  <nav class="site-nav" aria-label="ISC">
+    <a href="/isc/" class="brand" aria-current="page">
+      <img src="/isc/assets/images/ISC_LOGO.png" alt="" width="28" height="28">
       <span class="brand-label">ISC</span>
     </a>
     <div class="nav-right">
-      <div class="live-dot"></div>
-      <span id="clock">--:--:--</span>
+      <div class="live-dot" aria-hidden="true"></div>
+      <span id="clock" aria-label="Malaysia time">--:--:--</span>
       <span>MYT</span>
     </div>
   </nav>
 
-  <div class="index-wrap">
+  <main class="index-wrap" id="main">
 
     <div class="hero">
       <div class="eyebrow fade-in fi-1">The Legend of Legiona &nbsp;//&nbsp; Intelligence Division</div>
       <h1 class="fade-in fi-2">Internal<br>Security<br><em>Control.</em></h1>
-      <p class="hero-desc fade-in fi-3">The first and only intelligence agency of The Legend of Legiona. Preserving sovereignty, history, and peace across Skyxion since Season 1.</p>
+      <p class="hero-desc fade-in fi-3">The intelligence agency of The Legend of Legiona. Since 2023 it has guarded the nation's sovereignty, its citizens and its history: first as the PPTL, then as TLIO, and since 2 March 2026 as the ISC.</p>
+      <p class="hero-motto fade-in fi-3">"Your Safety, Our Duty."</p>
       <div class="classif-band fade-in fi-4">Classification: &nbsp;<span>ISC-OPEN</span>&nbsp; // &nbsp;Public Access Layer</div>
 
-      <div class="portals fade-in fi-5" style="margin-top:48px;">
+      <div class="portals fade-in fi-5">
         <a href="/isc/national/" class="portal-link">
           <span class="p-num">01</span>
-          <span class="p-name">NATIONAL_ACCESS</span>
+          <span class="p-text">
+            <span class="p-name">NATIONAL_ACCESS</span>
+            <span class="p-desc">History, mandate and timeline of the agency</span>
+          </span>
           <span class="p-badge badge-open">OPEN ACCESS</span>
-          <span class="p-arrow">→</span>
+          <span class="p-arrow" aria-hidden="true">→</span>
+        </a>
+        <a href="/isc/search/" class="portal-link">
+          <span class="p-num">02</span>
+          <span class="p-text">
+            <span class="p-name">ARCHIVE_SEARCH</span>
+            <span class="p-desc">Declassified files and every national law</span>
+          </span>
+          <span class="p-badge badge-open">OPEN ACCESS</span>
+          <span class="p-arrow" aria-hidden="true">→</span>
         </a>
         <a href="/isc/intel/" class="portal-link">
-          <span class="p-num">02</span>
-          <span class="p-name">INTERNAL_PORTAL</span>
+          <span class="p-num">03</span>
+          <span class="p-text">
+            <span class="p-name">INTERNAL_PORTAL</span>
+            <span class="p-desc">Officers only. Sign in with your government account</span>
+          </span>
           <span class="p-badge badge-closed">CLEARANCE REQUIRED</span>
-          <span class="p-arrow">→</span>
+          <span class="p-arrow" aria-hidden="true">→</span>
         </a>
       </div>
     </div>
 
-    <div class="meta-strip fade-in fi-6">
+    <dl class="meta-strip fade-in fi-6">
       <div class="meta-item">
-        <span class="meta-val">ACTIVE</span>
-        <span class="meta-lbl">Status</span>
+        <dt class="meta-lbl">Status</dt>
+        <dd class="meta-val">ACTIVE</dd>
       </div>
       <div class="meta-item">
-        <span class="meta-val">EST. S1</span>
-        <span class="meta-lbl">Founded</span>
+        <dt class="meta-lbl">Lineage since</dt>
+        <dd class="meta-val">10 MAY 2023</dd>
       </div>
       <div class="meta-item">
-        <span class="meta-val" id="myt-date">--/--/----</span>
-        <span class="meta-lbl">MYT Date</span>
+        <dt class="meta-lbl">ISC since</dt>
+        <dd class="meta-val">02 MAR 2026</dd>
       </div>
       <div class="meta-item">
-        <span class="meta-val">SKYXION</span>
-        <span class="meta-lbl">Jurisdiction</span>
+        <dt class="meta-lbl">Jurisdiction</dt>
+        <dd class="meta-val">KAWAIISHO</dd>
       </div>
-    </div>
+    </dl>
 
-  </div>
+  </main>
 
   <footer>
-    <p>© 2026 Internal Security Control &nbsp;//&nbsp; The Legend of Legiona</p>
+    <p>© <span data-year>2026</span> Internal Security Control &nbsp;//&nbsp; The Legend of Legiona</p>
     <div class="footer-links">
       <a href="/gov/">Gov Portal</a>
       <a href="/isc/national/">National Archive</a>
+      <a href="/isc/search/">Archive Search</a>
       <a href="/">The LoL Hub</a>
     </div>
   </footer>
   <div data-lol-footer></div>
 
-  <script src="/isc/assets/js/script.js"></script>
-
+  <script src="/isc/assets/js/isc.js"></script>
 </body>
 </html>

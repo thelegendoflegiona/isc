@@ -24,6 +24,6 @@ Please include:
 
 ## Scope
 
-This applies to the ISC portal (`thelegendoflegiona/isc`) and its integration with the shared Firebase project (`the-legend-of-legiona-the-lol`), including Firestore security rules, Firebase Authentication, and the admin/ISC role-based access control described in `MAINTENANCE.md`.
+This applies to the ISC portal (`thelegendoflegiona/isc`) and its integration with the shared Firebase project (`the-legend-of-legiona-the-lol`), including Firestore security rules, Firebase Authentication, and the admin/ISC role-based access control described in the gov repo's [`MAINTENANCE.md`](https://github.com/thelegendoflegiona/gov/blob/main/MAINTENANCE.md) and [`auth-guard.js`](https://github.com/thelegendoflegiona/gov/blob/main/assets/js/auth-guard.js).
 
 This project is not affiliated with Kawaiisho, Mojang, or Microsoft/Minecraft — security reports about those platforms should go to their respective teams, not here.

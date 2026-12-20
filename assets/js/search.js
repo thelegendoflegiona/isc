@@ -1,19 +1,28 @@
+/* ═══════════════════════════════════════════════════════
+   search.js — ISC Public Archive Search
+   Declassified ISC files (below) + the national register
+   of official documents, searched together.
+═══════════════════════════════════════════════════════ */
+
+// link2 / link2Text: optional second button (e.g. the original PDF).
 const ASSETS = [
   {
     category: "Legal Documentation",
     title: "Declaration of Establishment: TLIO (ISC-2023-0001)",
-    desc: "The founding declaration of The LoL Intelligence Organization (TLIO), issued 8 November 2023. The original mandate of the agency that became the ISC.",
-    link: "https://drive.google.com/file/d/13Vh0GT8TQECPdc80TUfAY7e5NtC7BYVP/view?usp=drive_link",
-    linkText: "VIEW PDF",
-    tags: ["declaration establishment tlio", "legal", "sovereignty", "legiona", "isc-2023-0001", "2023"]
+    desc: "The founding charter of The LoL Intelligence Organization (TLIO), signed 8 November 2023 in English and Bahasa Melayu by Faiz4224, Imii Kun and Dyno. Motto: \"Your Safety, Our Duty.\"",
+    link: "https://docs.google.com/document/d/1hD8OB7sJ-wx6Cu3gggXaCrwhjJ1SBOhu3K68bS3wQ6k/view",
+    linkText: "READ DOCUMENT",
+    link2: "https://drive.google.com/file/d/13Vh0GT8TQECPdc80TUfAY7e5NtC7BYVP/view?usp=drive_link",
+    link2Text: "ORIGINAL PDF",
+    tags: ["declaration establishment tlio", "pernyataan penubuhan", "legal", "sovereignty", "legiona", "isc-2023-0001", "2023", "charter"]
   },
   {
     category: "Historical File",
-    title: "Origin: The Sus Squad",
-    desc: "Details regarding the pre-ISC volunteer unit and their role during the 2025 terror attacks.",
-    link: "/isc/national/#timeline",
+    title: "Origin: The Sus",
+    desc: "The Neverland-era squad that came before the nation. By July 2021 it ran two bases, The SuS 1.0 and the members-only The SuS 2.0; by August 2021 it called itself The LoL, and on 24 December 2021 it became The Legend of Legiona.",
+    link: "/about/",
     linkText: "READ HISTORY",
-    tags: ["sus squad history origin", "grassroots", "defense", "unit", "history"]
+    tags: ["the sus squad history origin", "neverland", "founding", "2021", "history"]
   },
   {
     category: "Mission Brief",
@@ -34,7 +43,7 @@ const ASSETS = [
   {
     category: "Agency Update",
     title: "TLIO Reclassification",
-    desc: "Documentation regarding the rebranding of The LoL Intelligence Organization (TLIO) to the Internal Security Control (ISC) on 2 March 2026.",
+    desc: "TLIO was reconstituted as the Internal Security Control (ISC) on 2 March 2026. All TLIO files now sit under ISC jurisdiction.",
     link: "/isc/national/#evolution",
     linkText: "VIEW UPDATE",
     tags: ["tlio integration rebranding", "tlio", "isc", "reclassification", "rebrand"]
@@ -50,10 +59,10 @@ const ASSETS = [
   {
     category: "Incident Report",
     title: "The LoL Sign Was Bombed",
-    desc: "The shocking explosion was reported by Former The LoL President during the conflict in The LoL City.",
+    desc: "The LoL City sign was bombed during the conflict of May 2023, as reported by a former The LoL President.",
     link: "https://drive.google.com/file/d/1sUK1VVkDXsiBoxacP5eztT_n5SDPRWWr/view?usp=drive_link",
     linkText: "VIEW IMAGE",
-    tags: ["the lol city attacks", "bombing", "attack", "president", "conflict", "the lol"]
+    tags: ["the lol city attacks", "bombing", "attack", "president", "conflict", "the lol", "sign", "2023"]
   },
   {
     category: "Operation",
@@ -98,7 +107,7 @@ const ASSETS = [
   {
     category: "History",
     title: "Neverland Protocol: Unit-█████ Origins",
-    desc: "Classified archival footage from the Neverland Era (2020). Documents early experimental redstone testing and biological containment procedures.",
+    desc: "Classified archival footage from the Neverland era, before Skyxion. Documents early experimental redstone testing and biological containment procedures.",
     link: "https://drive.google.com/file/d/1WHVK__NXBg7MODeLZcMdJh-eLEG4JFdX/view?usp=drive_link",
     linkText: "VIEW RECORD",
     tags: ["neverland", "pre-skyxion", "legacy", "origins"]
@@ -113,11 +122,14 @@ const ASSETS = [
   }
 ];
 
-// ── National register ─────────────────────────────────────────
-// Every official government document, read from the shared
-// register (root repo _data/documents.yml → /data/documents.json),
-// so the ISC search and the gov Legal Archive never drift apart.
+/* ═══════════════════════════════════════════════════════
+   National register
+   Every official government document, read from the shared
+   register (root repo _data/documents.yml → /data/documents.json),
+   so the ISC search and the gov Legal Archive never drift apart.
+═══════════════════════════════════════════════════════ */
 const REGISTER_URL = '/data/documents.json';
+const LAW_CATEGORY = 'Legal Documentation';
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
 function formatDate(d) {
@@ -126,16 +138,18 @@ function formatDate(d) {
 }
 
 function registerToAsset(doc) {
-  const link = doc.doc
-    ? 'https://docs.google.com/document/d/' + doc.doc + '/view'
-    : (doc.original ? 'https://drive.google.com/file/d/' + doc.original + '/view' : null);
+  const docLink  = doc.doc ? 'https://docs.google.com/document/d/' + encodeURIComponent(doc.doc) + '/view' : null;
+  const origLink = doc.original ? 'https://drive.google.com/file/d/' + encodeURIComponent(doc.original) + '/view' : null;
   const parts = [doc.type, doc.issuer ? 'issued by ' + doc.issuer : '', formatDate(doc.date), doc.status].filter(Boolean);
   return {
-    category: 'Legal Documentation',
+    category: LAW_CATEGORY,
+    register: true,
     title: doc.title + ' (' + doc.ref + ')',
     desc: parts.join(' · ') + '.' + (doc.former_ref ? ' Formerly ' + doc.former_ref + '.' : ''),
-    link: link,
-    linkText: doc.doc ? 'READ DOCUMENT' : 'VIEW FILE',
+    link: docLink || origLink,
+    linkText: docLink ? 'READ DOCUMENT' : 'VIEW FILE',
+    link2: docLink && origLink ? origLink : null,
+    link2Text: 'ORIGINAL',
     tags: [doc.ref, doc.former_ref || '', doc.type || '', doc.issuer || '', String(doc.date || ''), 'legal', 'law', 'government', 'register']
   };
 }
@@ -149,8 +163,19 @@ function mergeRegister(docs) {
       .forEach(a => { if (!have.has(a.title)) ASSETS.push(a); });
 }
 
-// ── Rendering ─────────────────────────────────────────────────
+/* ═══════════════════════════════════════════════════════
+   Search
+═══════════════════════════════════════════════════════ */
 const searchInput = document.getElementById('archive-search');
+const clearBtn    = document.getElementById('search-clear');
+const listEl      = document.getElementById('results-list');
+const noneEl      = document.getElementById('no-results');
+const countEl     = document.getElementById('results-count');
+const filterEl    = document.getElementById('cat-filter');
+
+const params = new URLSearchParams(location.search);
+let activeCat = params.get('cat') || '';
+let registerLoaded = false;
 
 function esc(v) {
   return String(v == null ? '' : v)
@@ -158,113 +183,172 @@ function esc(v) {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
+// Case- and accent-insensitive text for matching.
+function norm(v) {
+  return String(v == null ? '' : v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+function haystack(a) {
+  if (!a._hay) a._hay = norm([a.title, a.desc, a.category].concat(a.tags || []).join(' '));
+  return a._hay;
+}
+
+// Every word of the query must appear somewhere in the asset.
+function matches(a, terms) {
+  const h = haystack(a);
+  return terms.every(t => h.includes(t));
+}
+
+// Wrap matched words in <mark>, on already-escaped text.
+function highlight(text, terms) {
+  let out = esc(text);
+  if (!terms.length) return out;
+  const pattern = terms
+    .map(t => esc(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .sort((x, y) => y.length - x.length)
+    .join('|');
+  if (!pattern) return out;
+  // Only replace outside of entities (&amp; etc.).
+  return out.replace(new RegExp('(&[a-z#0-9]+;)|(' + pattern + ')', 'gi'),
+    (m, ent, hit) => ent ? ent : '<mark>' + hit + '</mark>');
+}
+
+function categories(list) {
+  const counts = new Map();
+  (list || ASSETS).forEach(a => counts.set(a.category, (counts.get(a.category) || 0) + 1));
+  return counts;
+}
+
 function updateCounts() {
   document.getElementById('total-count').textContent = ASSETS.length;
-  document.getElementById('cat-count').textContent   = new Set(ASSETS.map(a => a.category)).size;
+  document.getElementById('cat-count').textContent   = categories().size;
+  document.getElementById('law-count').textContent   = registerLoaded
+    ? ASSETS.filter(a => a.category === LAW_CATEGORY).length
+    : '—';
 }
+
+// Chips list every category; the numbers count what the current query matches.
+function renderFilters(terms) {
+  const hits = ASSETS.filter(a => matches(a, terms));
+  const hitCounts = categories(hits);
+  const cats = [...categories().keys()];
+  if (activeCat && !cats.includes(activeCat) && registerLoaded) activeCat = '';
+  filterEl.innerHTML = '';
+  [['', hits.length]].concat(cats.map(c => [c, hitCounts.get(c) || 0])).forEach(([cat, n]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cat-chip';
+    b.setAttribute('aria-pressed', String(cat === activeCat));
+    b.innerHTML = esc(cat || 'All') + ' <span>' + n + '</span>';
+    if (!n && cat !== activeCat) b.classList.add('cat-chip-empty');
+    b.addEventListener('click', () => { activeCat = cat; render(); });
+    filterEl.appendChild(b);
+  });
+}
+
+function syncUrl(q) {
+  const p = new URLSearchParams();
+  if (q) p.set('q', q);
+  if (activeCat) p.set('cat', activeCat);
+  const qs = p.toString();
+  history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+}
+
+function actionLink(href, text, primary) {
+  if (!href) return '<span class="result-link result-link-off" aria-disabled="true">' + esc(text) + '</span>';
+  const external = /^https?:/.test(href);
+  return '<a href="' + esc(href) + '" class="result-link' + (primary ? '' : ' result-link-alt') + '"' +
+    (external ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(text) + ' →' +
+    (external ? '<span class="visually-hidden"> (opens in a new tab)</span>' : '') + '</a>';
+}
+
+function render() {
+  const raw   = searchInput.value.trim();
+  const terms = norm(raw).split(/\s+/).filter(Boolean);
+  clearBtn.hidden = !raw;
+  renderFilters(terms);
+  syncUrl(raw);
+
+  const filtered = ASSETS.filter(a => (!activeCat || a.category === activeCat) && matches(a, terms));
+  const scope = activeCat ? ' IN ' + esc(activeCat.toUpperCase()) : '';
+
+  if (!filtered.length) {
+    listEl.innerHTML = '';
+    noneEl.hidden = false;
+    countEl.innerHTML = 'SHOWING <strong>0</strong> RESULTS' + (raw ? ' FOR "' + esc(raw.toUpperCase()) + '"' : '') + scope;
+    return;
+  }
+  noneEl.hidden = true;
+
+  const plural = filtered.length !== 1 ? 'S' : '';
+  countEl.innerHTML = raw
+    ? 'SHOWING <strong>' + filtered.length + '</strong> RESULT' + plural + ' FOR "' + esc(raw.toUpperCase()) + '"' + scope
+    : 'BROWSING <strong>' + filtered.length + '</strong> DECLASSIFIED ASSET' + plural + scope + (registerLoaded ? '' : ' · LOADING LAWS…');
+
+  const groups = new Map();
+  filtered.forEach(a => {
+    if (!groups.has(a.category)) groups.set(a.category, []);
+    groups.get(a.category).push(a);
+  });
+
+  // ISC's own files first; the national laws (a long list) go last.
+  const ordered = [...groups.entries()].sort((x, y) => (x[0] === LAW_CATEGORY) - (y[0] === LAW_CATEGORY));
+
+  let html = '';
+  let delay = 0;
+  ordered.forEach(([cat, items]) => {
+    html += '<section class="cat-group"><h2 class="cat-label">' + esc(cat) + ' <span>' + items.length + '</span></h2>';
+    items.forEach(item => {
+      html += '<article class="result-card card-animate" style="animation-delay:' + Math.min(delay++, 12) * 0.04 + 's">' +
+        '<div class="card-body">' +
+          '<h3>' + highlight(item.title, terms) + '</h3>' +
+          '<p>' + highlight(item.desc, terms) + '</p>' +
+        '</div>' +
+        '<div class="card-actions">' +
+          actionLink(item.link, item.linkText, true) +
+          (item.link2 ? actionLink(item.link2, item.link2Text, false) : '') +
+        '</div>' +
+      '</article>';
+    });
+    html += '</section>';
+  });
+  listEl.innerHTML = html;
+}
+
+/* ── Wiring ── */
+let typingTimer;
+searchInput.addEventListener('input', () => { clearTimeout(typingTimer); typingTimer = setTimeout(render, 80); });
+searchInput.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { searchInput.value = ''; render(); }
+});
+searchInput.form.addEventListener('submit', e => { e.preventDefault(); render(); searchInput.blur(); });
 
 function setQuery(q) {
   searchInput.value = q;
-  filterResults();
+  render();
   searchInput.focus();
 }
-
-function filterResults() {
-  const q    = searchInput.value.toLowerCase().trim();
-  const list = document.getElementById('results-list');
-  const none = document.getElementById('no-results');
-  const def  = document.getElementById('default-state');
-  const cnt  = document.getElementById('results-count');
-
-  if (!q) {
-    def.style.display  = 'flex';
-    list.style.display = 'none';
-    none.style.display = 'none';
-    cnt.innerHTML = 'ENTER A QUERY TO SEARCH <strong>' + ASSETS.length + '</strong> DECLASSIFIED ASSETS';
-    return;
-  }
-
-  def.style.display = 'none';
-
-  const filtered = ASSETS.filter(a =>
-    a.title.toLowerCase().includes(q) ||
-    a.desc.toLowerCase().includes(q) ||
-    a.category.toLowerCase().includes(q) ||
-    a.tags.some(t => String(t).toLowerCase().includes(q))
-  );
-
-  const label = esc(q.toUpperCase());
-  if (!filtered.length) {
-    list.style.display = 'none';
-    none.style.display = 'flex';
-    cnt.innerHTML = 'SHOWING <strong>0</strong> RESULTS FOR "' + label + '"';
-    return;
-  }
-
-  none.style.display = 'none';
-  list.style.display = 'block';
-  cnt.innerHTML = 'SHOWING <strong>' + filtered.length + '</strong> RESULT' + (filtered.length !== 1 ? 'S' : '') + ' FOR "' + label + '"';
-
-  const groups = {};
-  filtered.forEach(a => {
-    if (!groups[a.category]) groups[a.category] = [];
-    groups[a.category].push(a);
-  });
-
-  list.innerHTML = '';
-  let delay = 0;
-  Object.entries(groups).forEach(([cat, items]) => {
-    const group = document.createElement('div');
-    group.className = 'cat-group';
-    group.innerHTML = '<p class="cat-label">' + esc(cat) + '</p>';
-
-    items.forEach(item => {
-      const card = document.createElement('div');
-      card.className = 'result-card card-animate';
-      card.style.animationDelay = (delay * 0.055) + 's';
-      const external = item.link && /^https?:/.test(item.link);
-      const action = item.link
-        ? '<a href="' + esc(item.link) + '" class="result-link"' + (external ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(item.linkText) + ' →</a>'
-        : '<span class="result-link result-link-off" aria-disabled="true">' + esc(item.linkText) + '</span>';
-      card.innerHTML =
-        '<div class="card-body">' +
-          '<span class="card-tag">' + esc(item.category) + '</span>' +
-          '<h3>' + esc(item.title) + '</h3>' +
-          '<p>' + esc(item.desc) + '</p>' +
-        '</div>' + action;
-      group.appendChild(card);
-      delay++;
-    });
-
-    list.appendChild(group);
-  });
-}
-
-// ── Wiring ────────────────────────────────────────────────────
-searchInput.addEventListener('input', filterResults);
-searchInput.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { searchInput.value = ''; filterResults(); }
-});
-
+clearBtn.addEventListener('click', () => setQuery(''));
+document.getElementById('reset-search').addEventListener('click', () => { activeCat = ''; setQuery(''); });
 document.querySelectorAll('.hint-tag[data-query]').forEach(tag => {
   tag.addEventListener('click', () => setQuery(tag.dataset.query));
-  tag.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setQuery(tag.dataset.query); }
-  });
 });
 
-// ?q= opens the page with a search already run (shareable links).
-const initialQuery = new URLSearchParams(location.search).get('q');
-if (initialQuery) searchInput.value = initialQuery;
+// "/" focuses the search box, like most search pages.
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement !== searchInput && !/input|textarea|select/i.test(document.activeElement.tagName)) {
+    e.preventDefault();
+    searchInput.focus();
+  }
+});
 
+// ?q= and ?cat= open the page with a search already run (shareable links).
+searchInput.value = params.get('q') || '';
 updateCounts();
-filterResults();
+render();
 
 fetch(REGISTER_URL)
   .then(r => (r.ok ? r.json() : []))
-  .then(docs => {
-    if (Array.isArray(docs)) mergeRegister(docs);
-    updateCounts();
-    filterResults();
-  })
-  .catch(() => { /* register offline: the built-in list still works */ });
+  .then(docs => { if (Array.isArray(docs)) mergeRegister(docs); })
+  .catch(() => { /* register offline: the built-in list still works */ })
+  .finally(() => { registerLoaded = true; updateCounts(); render(); });

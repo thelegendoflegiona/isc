@@ -16,6 +16,10 @@
    Files past their review date are hidden here until an officer
    reviews them (the Privacy Notice promises yearly reviews).
    Everything is put on the page with textContent, never innerHTML.
+
+   Used by /isc/cases/ (English) and /isc/ms/cases/ (Bahasa Malaysia):
+   <html lang> picks the strings in L below; keep the two tables in
+   step. Entry titles and texts are shown as the officer wrote them.
 ═══════════════════════════════════════════════════════ */
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
 import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
@@ -29,27 +33,66 @@ const FB_CONFIG = {
   appId:             "1:29247096448:web:370f536ad630c088b94865",
 };
 
-const TYPES = {
-  case: 'Case',
-  offence: 'Rule breach',
-  allegation: 'Allegation',
-  sanction: 'Sanction',
-  merit: 'Commendation',
-  appointment: 'Appointment'
+const BM = (document.documentElement.lang || '').toLowerCase().startsWith('ms');
+const STRINGS = {
+  en: {
+    types: { case: 'Case', offence: 'Rule breach', allegation: 'Allegation', sanction: 'Sanction', merit: 'Commendation', appointment: 'Appointment' },
+    statuses: { proven: 'Proven', admitted: 'Admitted', alleged: 'Alleged', disputed: 'Disputed', unresolved: 'Unresolved', cleared: 'Cleared', withdrawn: 'Withdrawn' },
+    standing: { watch: 'Watch', barred: 'Barred', caution: 'Caution', clear: 'Clear', commended: 'Commended' },
+    months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    dateUnknown: 'Date unknown',
+    open: 'Open', closed: 'Closed', underReview: 'Under review', notProven: 'not proven',
+    loading: 'LOADING THE LEDGER…',
+    unavailable: '// UNAVAILABLE',
+    notOn: 'The public case tracker is not switched on yet. Check back soon.',
+    loadFailed: 'Could not load the case ledger. Check your connection and try again.',
+    noWanted: 'No one is on the Most Wanted board right now.',
+    wantedBand: 'WANTED // IN-GAME',
+    openCases: (n) => n + ' open case' + (n !== 1 ? 's' : ''),
+    entries: (n) => n + ' public entr' + (n !== 1 ? 'ies' : 'y'),
+    seeEntries: 'SEE ENTRIES',
+    forWho: (ign) => ' for ' + ign,
+    showingFor: (ign) => 'Showing entries for ' + ign + '. ',
+    showEveryone: 'SHOW EVERYONE',
+    countOf: (shown, total) => shown + ' of ' + total + ' public entr' + (total !== 1 ? 'ies' : 'y'),
+    noneYet: 'No entries have been published yet.',
+    noMatch: 'No entries match your filters.',
+    searchArchive: (ref) => 'Search the archive for ' + ref,
+    showAll: (ign) => 'Show all entries for ' + ign
+  },
+  ms: {
+    types: { case: 'Kes', offence: 'Pelanggaran peraturan', allegation: 'Dakwaan', sanction: 'Hukuman', merit: 'Penghargaan', appointment: 'Pelantikan' },
+    statuses: { proven: 'Terbukti', admitted: 'Diakui', alleged: 'Didakwa', disputed: 'Dipertikaikan', unresolved: 'Belum selesai', cleared: 'Dibebaskan', withdrawn: 'Ditarik balik' },
+    standing: { watch: 'Dalam pemerhatian', barred: 'Disekat', caution: 'Amaran', clear: 'Bersih', commended: 'Dipuji' },
+    months: ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'],
+    dateUnknown: 'Tarikh tidak diketahui',
+    open: 'Terbuka', closed: 'Ditutup', underReview: 'Dalam semakan', notProven: 'belum terbukti',
+    loading: 'MEMUATKAN LEJAR…',
+    unavailable: '// TIDAK TERSEDIA',
+    notOn: 'Penjejak kes awam belum diaktifkan. Sila semak semula kemudian.',
+    loadFailed: 'Lejar kes tidak dapat dimuatkan. Semak sambungan anda dan cuba lagi.',
+    noWanted: 'Tiada sesiapa dalam papan Paling Dikehendaki buat masa ini.',
+    wantedBand: 'DIKEHENDAKI // DALAM PERMAINAN',
+    openCases: (n) => n + ' kes terbuka',
+    entries: (n) => n + ' catatan awam',
+    seeEntries: 'LIHAT CATATAN',
+    forWho: (ign) => ' untuk ' + ign,
+    showingFor: (ign) => 'Menunjukkan catatan untuk ' + ign + '. ',
+    showEveryone: 'TUNJUKKAN SEMUA',
+    countOf: (shown, total) => shown + ' daripada ' + total + ' catatan awam',
+    noneYet: 'Belum ada catatan yang diterbitkan.',
+    noMatch: 'Tiada catatan yang sepadan dengan penapis anda.',
+    searchArchive: (ref) => 'Cari ' + ref + ' dalam arkib',
+    showAll: (ign) => 'Tunjukkan semua catatan untuk ' + ign
+  }
 };
-const STATUSES = {
-  proven: 'Proven',
-  admitted: 'Admitted',
-  alleged: 'Alleged',
-  disputed: 'Disputed',
-  unresolved: 'Unresolved',
-  cleared: 'Cleared',
-  withdrawn: 'Withdrawn'
-};
+const L = STRINGS[BM ? 'ms' : 'en'];
+const TYPES = L.types;
+const STATUSES = L.statuses;
 const OPEN = ['alleged', 'disputed', 'unresolved'];
 const CASE_TYPES = ['case', 'offence', 'allegation', 'sanction'];
-const STANDING = { watch: 'Watch', barred: 'Barred', caution: 'Caution', clear: 'Clear', commended: 'Commended' };
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const STANDING = L.standing;
+const MONTHS = L.months;
 const DATE_RE = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/;
 
 const $ = (id) => document.getElementById(id);
@@ -62,7 +105,7 @@ function el(tag, cls, text) {
 }
 function fmtDate(d) {
   const m = DATE_RE.exec(str(d));
-  if (!m) return 'Date unknown';
+  if (!m) return L.dateUnknown;
   return (m[3] ? (+m[3]) + ' ' : '') + (m[2] ? MONTHS[+m[2] - 1] + ' ' : '') + m[1];
 }
 // Today in Malaysia time, as YYYY-MM-DD.
@@ -73,10 +116,10 @@ function isOpen(x) { return CASE_TYPES.includes(x.type) && OPEN.includes(x.statu
 function isClosed(x) { return CASE_TYPES.includes(x.type) && !isOpen(x); }
 function stateLabel(x) {
   if (!CASE_TYPES.includes(x.type)) return x.status ? STATUSES[x.status] || '' : '';
-  if (isOpen(x)) return 'Open · ' + (STATUSES[x.status] || 'Under review') + ', not proven';
-  if (x.status === 'cleared' || x.status === 'withdrawn') return 'Closed · ' + STATUSES[x.status];
-  if (x.status === 'proven' || x.status === 'admitted') return 'Closed · ' + STATUSES[x.status];
-  return 'Closed';
+  if (isOpen(x)) return L.open + ' · ' + (STATUSES[x.status] || L.underReview) + ', ' + L.notProven;
+  if (x.status === 'cleared' || x.status === 'withdrawn') return L.closed + ' · ' + STATUSES[x.status];
+  if (x.status === 'proven' || x.status === 'admitted') return L.closed + ' · ' + STATUSES[x.status];
+  return L.closed;
 }
 function stateCls(x) {
   if (!CASE_TYPES.includes(x.type)) return 'good';
@@ -92,7 +135,7 @@ let playerKey = ''; // #p-<key> filter
 /* ── Load ── */
 async function load() {
   setState('', false);
-  $('cases-count').textContent = 'LOADING THE LEDGER…';
+  $('cases-count').textContent = L.loading;
   try {
     const app = getApps().length ? getApps()[0] : initializeApp(FB_CONFIG);
     const snap = await getDocs(collection(getFirestore(app), 'isc_public'));
@@ -125,13 +168,13 @@ async function load() {
   } catch (e) {
     players = []; rows = [];
     $('wanted-grid').textContent = '';
-    $('wanted-grid').appendChild(el('p', 'cases-empty', '// UNAVAILABLE'));
+    $('wanted-grid').appendChild(el('p', 'cases-empty', L.unavailable));
     $('cases-count').textContent = '';
     $('cases-list').textContent = '';
     const denied = e && e.code === 'permission-denied';
     setState(denied
-      ? 'The public case tracker is not switched on yet. Check back soon.'
-      : 'Could not load the case ledger. Check your connection and try again.', !denied);
+      ? L.notOn
+      : L.loadFailed, !denied);
   }
 }
 
@@ -168,7 +211,7 @@ function renderWanted() {
   grid.textContent = '';
   const list = players.filter((p) => p.wanted);
   if (!list.length) {
-    grid.appendChild(el('p', 'cases-empty', 'No one is on the Most Wanted board right now.'));
+    grid.appendChild(el('p', 'cases-empty', L.noWanted));
     return;
   }
   list.forEach((p) => {
@@ -178,7 +221,7 @@ function renderWanted() {
     const top = el('div', 'wanted-top');
     top.appendChild(avatar(p.ign));
     const id = el('div', 'wanted-id');
-    id.appendChild(el('span', 'wanted-band', 'WANTED // IN-GAME'));
+    id.appendChild(el('span', 'wanted-band', L.wantedBand));
     const h = el('h3', 'wanted-name', p.ign);
     h.id = 'w-' + p.key;
     id.appendChild(h);
@@ -187,11 +230,11 @@ function renderWanted() {
     card.appendChild(top);
     if (p.wantedReason) card.appendChild(el('p', 'wanted-reason', p.wantedReason));
     const foot = el('div', 'wanted-foot');
-    foot.appendChild(el('span', null, open + ' open case' + (open !== 1 ? 's' : '') + ' · ' + p.entries.length + ' public entr' + (p.entries.length !== 1 ? 'ies' : 'y')));
+    foot.appendChild(el('span', null, L.openCases(open) + ' · ' + L.entries(p.entries.length)));
     if (p.entries.length) {
-      const a = el('a', 'result-link', 'SEE ENTRIES');
+      const a = el('a', 'result-link', L.seeEntries);
       a.href = '#p-' + p.key;
-      a.appendChild(el('span', 'visually-hidden', ' for ' + p.ign));
+      a.appendChild(el('span', 'visually-hidden', L.forWho(p.ign)));
       a.appendChild(el('span', null, ' →')).setAttribute('aria-hidden', 'true');
       foot.appendChild(a);
     }
@@ -219,23 +262,23 @@ function renderLedger() {
   const who = playerKey && players.find((p) => p.key === playerKey);
   note.hidden = !who;
   if (who) {
-    note.appendChild(el('span', null, 'Showing entries for ' + who.ign + '. '));
-    const b = el('button', 'hint-tag', 'SHOW EVERYONE');
+    note.appendChild(el('span', null, L.showingFor(who.ign)));
+    const b = el('button', 'hint-tag', L.showEveryone);
     b.type = 'button';
     b.addEventListener('click', () => { history.replaceState(null, '', location.pathname + location.search); playerKey = ''; renderLedger(); });
     note.appendChild(b);
   }
 
   $('cases-count').textContent = rows.length
-    ? list.length + ' of ' + rows.length + ' public entr' + (rows.length !== 1 ? 'ies' : 'y')
+    ? L.countOf(list.length, rows.length)
     : '';
   const ol = $('cases-list');
   ol.textContent = '';
   if (!rows.length) {
-    setState('No entries have been published yet.', false);
+    setState(L.noneYet, false);
     return;
   }
-  setState(list.length ? '' : 'No entries match your filters.', false);
+  setState(list.length ? '' : L.noMatch, false);
   list.forEach((x) => ol.appendChild(item(x)));
 }
 
@@ -249,14 +292,15 @@ function item(x) {
   if (x.ref) {
     const a = el('a', 'case-ref', x.ref);
     a.href = '/isc/search/?q=' + encodeURIComponent(x.ref);
-    a.title = 'Search the archive for ' + x.ref;
+    a.title = L.searchArchive(x.ref);
+    if (BM) a.hreflang = 'en'; // the archive search is English only
     top.appendChild(a);
   }
   li.appendChild(top);
   const h = el('h3', 'case-title');
   const who = el('a', 'case-ign', x.ign);
   who.href = '#p-' + x.key;
-  who.title = 'Show all entries for ' + x.ign;
+  who.title = L.showAll(x.ign);
   h.appendChild(who);
   h.appendChild(el('span', 'case-sep', ' — '));
   h.appendChild(document.createTextNode(x.title));

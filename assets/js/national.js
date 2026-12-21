@@ -25,7 +25,8 @@
     'Declassified Report': 'Laporan Nyahklasifikasi', 'Declaration': 'Pengisytiharan',
     'Case File': 'Fail Kes', 'Notice': 'Notis', 'Report': 'Laporan', 'Act': 'Akta',
     'Declassified': 'Dinyahklasifikasikan', 'Historical': 'Bersejarah', 'Closed': 'Ditutup',
-    'In force': 'Berkuat kuasa', 'Active': 'Aktif', 'Open': 'Dibuka', 'Repealed': 'Dimansuhkan'
+    'In force': 'Berkuat kuasa', 'Active': 'Aktif', 'Open': 'Dibuka', 'Repealed': 'Dimansuhkan',
+    'Awaiting signature': 'Menunggu tandatangan', 'Standing Orders': 'Perintah Tetap', 'Directive': 'Arahan'
   } : {};
   function term(v) { return Object.prototype.hasOwnProperty.call(TERMS, v) ? TERMS[v] : v; }
 

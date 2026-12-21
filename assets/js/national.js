@@ -20,6 +20,14 @@
   var L = BM
     ? { read: 'BACA', original: 'ASAL', originalFile: 'fail asal', newTab: '(dibuka dalam tab baharu)', formerly: 'dahulunya' }
     : { read: 'READ', original: 'ORIGINAL', originalFile: 'original file', newTab: '(opens in a new tab)', formerly: 'formerly' };
+  // Register types and statuses in BM (unknown values are shown as they are).
+  var TERMS = BM ? {
+    'Declassified Report': 'Laporan Nyahklasifikasi', 'Declaration': 'Pengisytiharan',
+    'Case File': 'Fail Kes', 'Notice': 'Notis', 'Report': 'Laporan', 'Act': 'Akta',
+    'Declassified': 'Dinyahklasifikasikan', 'Historical': 'Bersejarah', 'Closed': 'Ditutup',
+    'In force': 'Berkuat kuasa', 'Active': 'Aktif', 'Open': 'Dibuka', 'Repealed': 'Dimansuhkan'
+  } : {};
+  function term(v) { return Object.prototype.hasOwnProperty.call(TERMS, v) ? TERMS[v] : v; }
 
   function formatDate(d) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || ''));
@@ -59,9 +67,11 @@
       li.appendChild(el('span', 'record-ref', d.ref));
       var title = el('span', 'record-title', d.title);
       if (BM) title.setAttribute('lang', 'en');
-      title.appendChild(el('small', null,
-        [d.type, formatDate(d.date), d.status].filter(Boolean).join(' · ') +
-        (d.former_ref ? ' · ' + L.formerly + ' ' + d.former_ref : '')));
+      var meta = el('small', null,
+        [term(d.type), formatDate(d.date), term(d.status)].filter(Boolean).join(' · ') +
+        (d.former_ref ? ' · ' + L.formerly + ' ' + d.former_ref : ''));
+      if (BM) meta.setAttribute('lang', 'ms');
+      title.appendChild(meta);
       li.appendChild(title);
       var links = el('span', 'record-links');
       if (d.doc) links.appendChild(link('https://docs.google.com/document/d/' + encodeURIComponent(d.doc) + '/view', L.read, d.ref));
